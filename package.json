@@ -18,7 +18,9 @@
     "nodemailer": "^11.1.0"
   },
   "devDependencies": {
+    "@fontsource-variable/lora": "^5.3.1",
     "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/onest": "^5.3.2",
     "@fontsource/prata": "^5.3.1",
     "playwright-core": "^1.66.1"
   }

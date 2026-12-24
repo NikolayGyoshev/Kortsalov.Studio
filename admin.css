@@ -17,7 +17,7 @@
 #logout { font-size: 14px; font-weight: 700 }
 #logout:hover, .entry button:hover { color: var(--accent) }
 #admin h1 { margin: 0; font-size: clamp(29px, 3vw, 42px); line-height: 1.3; letter-spacing: -.04em }
-#admin h2 { font: 750 clamp(20px, 1.65vw, 25px)/1.3 Manrope,Arial,sans-serif; margin: 0; letter-spacing: -.035em }
+#admin h2 { font: 750 clamp(20px, 1.65vw, 25px)/1.3 Onest,Arial,sans-serif; margin: 0; letter-spacing: -.035em }
 .admin-title { justify-content: space-between; gap: 18px; margin: 32px 0 0; border-bottom: 1px solid var(--rule) }
 .admin-title h1 { padding-bottom: 15px }
 .admin-tools { gap: clamp(18px, 3vw, 40px); align-self: stretch }
@@ -416,99 +416,165 @@ body:has(#admin) { background:var(--paper) }
   #admin .key { gap:5px 6px }
 }
 
-/* Navigation and daily planner */
+
+/* Studio navigation */
 #admin:has(#dashboard[hidden]) .admin-tools { display:none }
-#admin .admin-bar { min-height:82px; gap:14px }
-#admin .admin-bar .admin-tools {
-  background:none; border:none; margin:0 auto; align-self:stretch;
-  gap:clamp(16px,2.4vw,36px); padding:0; width:auto;
-}
-#admin .admin-bar .admin-tools button {
-  position:relative; padding:0; color:#c1cee4; background:none; border-radius:0; font-weight:600;
-}
-#admin .admin-bar .admin-tools button:hover, #admin .admin-bar .admin-tools [aria-pressed=true] { color:white }
-.admin-bar .admin-tools button::after {
-  content:""; position:absolute; inset:auto 0 0; height:3px; background:#90b3ff;
-  transform:scaleX(0); transition:transform .22s;
-}
-.admin-bar .admin-tools button[aria-pressed=true]::after { transform:scaleX(1) }
+#admin .admin-bar .admin-tools { border:none; background:none; padding:0; margin:0 auto; gap:4px }
+#admin .admin-bar .admin-tools button { color:#c1cfe7; padding:12px; border-radius:9px; font-weight:650 }
+#admin .admin-bar .admin-tools button[aria-pressed=false]:hover { color:white; background:#ffffff12 }
+#admin .admin-bar .admin-tools [aria-pressed=true] { color:white; background:#3159ce }
+#admin .admin-bar { background:var(--navy) }
 #admin:has(#dashboard[hidden]) #theme { margin-left:auto }
-#admin .admin-title { margin:30px 0 24px; align-items:center; flex-direction:row; justify-content:space-between }
-.studio-context { display:grid; text-align:right; gap:3px }
-.studio-context #local-date { display:block; font-size:15px; color:var(--ink); font-weight:700 }
-.studio-context #admin-mode { display:block; color:var(--muted) }
-#admin { --pad:clamp(16px,2vw,30px) }
-#admin :is(#planner,#work-form) .sheet, #admin #appointments, #admin .work-actions { border-radius:8px; box-shadow:0 6px 21px #182f5005 }
-#admin #planner { grid-template-columns:minmax(0,1.8fr) minmax(370px,1fr); gap:22px }
-#admin .day-heading { border-radius:7px 7px 0 0; background:#193259 }
-#admin .day-heading h2 { font:400 27px/1.3 Prata,Georgia,serif }
-#admin .month-grid { border:var(--edge); gap:1px; border-radius:6px; background:var(--rule); overflow:hidden }
-#admin .date-cell { border:1px solid transparent; border-radius:0; padding:10px; min-height:76px }
-#admin .date-cell[aria-pressed=true] { background:#2951c4 }
-#admin .date-cell[aria-current]:not([aria-pressed=true]) { color:var(--link) }
-#admin .date-cell small { font-size:12px; margin:4px 0 10px }
-#admin .date-line { font-size:18px }
+#admin .admin-title { margin:30px 0 16px; flex-direction:row; align-items:center }
+.panel-name p::before { display:none }
+.studio-context { display:flex; gap:10px; align-items:center; color:var(--muted) }
+#admin #local-date { color:inherit; font-weight:600 }
+.schedule-source { display:flex; flex-wrap:wrap; align-items:center; gap:5px 16px; margin-bottom:22px }
+#admin #mode-note { text-align:left; margin:0; font-size:14px; color:var(--muted) }
+#online-bookings { font-size:14px; color:var(--link); font-weight:750; text-decoration:underline; text-underline-offset:4px }
+#admin #planner { grid-template-columns:minmax(0,1.8fr) minmax(370px,1fr) }
+#admin .day-heading h2 { font:600 26px/1.3 Onest,Arial,sans-serif }
+#admin .date-cell { background:var(--surface); align-items:center; padding:9px 5px; border-radius:9px; min-height:74px }
+#admin .date-line { justify-content:center; position:relative }
+#admin .custom-date { position:absolute; right:3px }
+#admin .date-cell small { font-size:clamp(10px,.87vw,12px); margin:4px 0 8px }
+#admin .date-cell:disabled { background:transparent; color:var(--muted); opacity:.8 }
+#admin .date-cell:disabled .date-line { opacity:1 }
+#admin .date-cell[aria-pressed=true] { color:white; background:#2e56c9; box-shadow:0 3px 8px #284ca32b }
+#admin .date-bars { width:85% }
 #admin .date-bars i { height:3px }
-#admin .date-cell:disabled { background:var(--paper) }
-#admin #day-hint:has(span) { display:grid; grid-template-columns:repeat(3,1fr); margin:18px 0; padding:12px 0; border-block:var(--edge) }
-#day-hint span { display:grid; text-align:center; font-size:12px; font-weight:550 }
-#day-hint b { font-size:19px; line-height:1.28; color:var(--ink) }
+#admin .key { justify-content:center; border-top:var(--edge); padding-top:16px }
+#admin #day-hint:has(span) { display:grid; grid-template-columns:repeat(3,1fr); margin:18px 0; padding:12px 0; background:var(--paper); border-radius:10px }
+#day-hint span { display:grid; text-align:center; font-size:12px; font-weight:600 }
+#day-hint b { font-size:20px; line-height:1.35; color:var(--link) }
+#day-hint span:first-child b { color:var(--free-text) }
+#day-hint span:last-child b { color:var(--paused-text) }
 #day-hint span+span { border-left:var(--edge) }
-#admin .slot { padding:8px 0; border-radius:5px }
-#admin .slot.free { background:var(--surface); border-color:var(--rule) }
-#admin .slot.free:hover { background:color-mix(in srgb,var(--free) 9%,var(--surface)); border-color:var(--free) }
-#admin .slot small { font-weight:550 }
-#admin #day-save:disabled { background:var(--paper); border:var(--edge) }
+#admin .slot { border-radius:9px }
+#admin .slot.past { color:var(--muted); background:var(--paper); border-color:transparent }
 #admin #work-form .sheet h2,#admin #appointments h2 { font-size:22px }
-#admin #work-form .salon .hint { background:transparent; padding:16px 0 0; border-top:var(--edge); border-radius:0 }
-#admin #week-hours .period-row { padding-block:12px }
-#admin #week-hours .period-row select { background:var(--paper); padding-left:10px }
-#admin .entry-actions button:not(.danger) { color:var(--link) }
-@media(max-width:1100px){
-  #admin { --pad:15px }
-  #admin #planner { gap:14px; grid-template-columns:minmax(0,1fr) 350px }
-  #admin .date-cell { padding:7px 4px; min-height:68px }
-  #admin .date-cell small { font-size:10px }
-  #admin .admin-bar .admin-tools { gap:16px }
+#admin #week-hours .period-row select { background:var(--paper); border-radius:8px }
+#admin #week-hours .period-row:has(:not(:checked)[type=checkbox]) { color:var(--muted) }
+#admin #appointments .empty-list { padding:80px 0; margin-top:20px }
+#admin .empty-list::before { content:""; display:block; width:60px; height:40px; margin:0 auto 18px; background:var(--muted); mask:url(assets/ak.svg) center/contain no-repeat; opacity:.38 }
+#admin #find-client, #admin .salon input { border-radius:9px }
+#admin #day-save:disabled { background:var(--paper); color:var(--muted); border:var(--edge) }
+#admin #planner-month { font-size:22px }
+#admin .picker-head .circle,#admin #today { border-radius:8px }
+#admin #sign-in { margin:10vh auto; padding:clamp(22px,4vw,48px) }
+#admin #sign-in h1 { margin:10px 0 }
+@media(prefers-reduced-motion:no-preference) {
+  #admin :is(#planner,#appointments,#work-form) { animation:panel-enter .24s ease-out }
+  @keyframes panel-enter { from { opacity:0; transform:translateY(5px) } }
+}
+@media(min-width:1190px) {
+  #admin { --rail:clamp(214px,17vw,265px); width:100%; padding-left:var(--rail); --pad:clamp(18px,1.55vw,28px) }
+  #admin main { width:min(94%,1350px); margin:auto }
+  #admin .admin-bar { position:fixed; inset:0 auto 0 0; width:var(--rail); flex-direction:column; align-items:stretch; padding:34px 16px 24px; gap:12px; overflow:auto; background:linear-gradient(165deg,#172e51,#101b30 82%) }
+  #admin .admin-bar::before { display:none }
+  #admin .admin-bar .brand { margin:0 auto 32px }
+  #admin .admin-bar .admin-tools { margin:0 0 40px; flex-direction:column; width:100%; gap:7px; padding-top:24px; border-top:1px solid #ffffff24; border-radius:0 }
+  #admin .admin-bar .admin-tools button { width:100%; padding:15px 13px; gap:12px; justify-content:flex-start; font-size:15px }
+  #admin .admin-bar #theme { margin:auto 0 0; width:100%; border:0; border-top:1px solid #ffffff24; border-radius:0; justify-content:flex-start; gap:12px; padding:25px 14px; font:600 14px Onest,Arial,sans-serif }
+  #admin .admin-bar #theme { display:flex; align-items:center; height:auto; min-height:54px; flex:none; padding-block:16px }
+  #admin #theme::after { content:attr(aria-label) }
+  #admin #back-home { width:100%; margin:0 }
+  #admin #logout { padding:10px }
+}
+@media(max-width:1189px) {
+  #admin { --pad:16px; width:95% }
+  #admin .admin-bar { gap:8px }
+  #admin .admin-bar .admin-tools button { padding:11px 8px; font-size:13px }
+  #admin #planner { grid-template-columns:minmax(0,1fr) 350px; gap:14px }
+}
+@media(max-width:1030px) {
   #admin .admin-tools .icon { display:none }
-}
-@media(max-width:850px){
-  #admin #planner { grid-template-columns:1fr }
-  #admin .admin-bar { flex-wrap:wrap; gap:0 10px; padding-top:12px; min-height:65px }
-  #admin .admin-bar .admin-tools { order:5; width:100%; min-height:50px; margin-top:10px; border-top:1px solid #ffffff20; gap:5px }
-  #admin .admin-title { margin-block:22px 18px }
-  #admin .date-cell { padding:8px }
-  #admin .day-heading h2 { font-size:23px }
-  #admin .studio-context #local-date { font-size:12px; max-width:19ch }
-  #admin #admin-mode { font-size:11px }
-  #admin #week-hours .period-row select { padding-left:3px }
-}
-@media(max-width:640px){
-  #admin .date-cell { padding:8px 4px; min-height:49px }
-  #admin .date-line { font-size:15px }
-  #admin .studio-context #local-date { display:none }
-  #admin .admin-title { gap:6px }
-  #admin .admin-title h1 { font-size:clamp(23px,6.6vw,29px) }
-  #admin .day-heading { margin-bottom:12px }
-  #admin .slot small { font-size:11px }
-  #admin .admin-bar .admin-tools button { font-size:clamp(11px,3.35vw,14px) }
-  #admin #work-form .sheet h2,#admin #appointments h2 { font-size:19px }
-}
-@media(max-width:370px){ #admin { --pad:10px } }
-#admin .admin-bar .admin-tools button::after, .panel-name p::before { display:none }
-#admin .admin-bar .admin-tools button { align-self:center; color:#b5c6e5; border-radius:8px; padding:11px 14px }
-#admin .admin-bar .admin-tools [aria-pressed=true] { background:#ffffff17 }
-#admin .admin-bar .admin-tools { gap:5px }
-#admin .admin-title { margin:30px 0 }
-#admin .studio-context #local-date { color:var(--muted); font-weight:550 }
-#admin .admin-bar .wordmark { padding:0; border:none }
-@media(max-width:1100px) {
-  #admin .admin-bar .admin-tools button { padding:10px 6px }
+  #admin .date-cell { padding:7px 2px; min-height:65px }
+  #admin .key { font-size:11px; gap:10px }
 }
 @media(max-width:850px) {
-  #admin .admin-bar .admin-tools { border:none; margin:5px auto; gap:2px }
-  #admin .admin-title { margin:20px 0 }
+  #admin { width:min(94%,690px) }
+  #admin .admin-bar { flex-wrap:wrap; padding:10px 0 }
+  #admin .admin-bar .admin-tools { order:5; width:100%; margin-top:4px }
+  #admin .admin-bar .admin-tools button { flex:1 1 auto; justify-content:center }
+  #admin #planner { grid-template-columns:1fr }
+  #admin .admin-title { margin:20px 0 10px }
+  #admin .day-heading h2 { font-size:23px }
+  #admin #week-hours .period-row select { padding-left:3px }
 }
-@media(max-width:430px) {
-  #admin .admin-bar .admin-tools button { padding:10px 1px }
+@media(max-width:640px) {
+  #admin { --pad:13px }
+  #admin .admin-bar .admin-tools button { font-size:clamp(11px,3.3vw,14px); padding:11px 2px }
+  #admin .studio-context { display:none }
+  #admin #mode-note, #admin #online-bookings { font-size:13px }
+  #admin .schedule-source { margin-bottom:16px }
+  #admin .date-cell { min-height:46px; padding:6px 2px; border-radius:7px }
+  #admin .month-grid { gap:3px }
+  #admin .date-cell small { display:none }
+  #admin .date-line { font-size:15px }
+  #admin .key { gap:5px 9px; font-size:10px; margin-top:12px; padding-top:12px }
+  #admin #planner-month { font-size:clamp(15px,4.55vw,20px) }
+  #admin #work-form .sheet h2,#admin #appointments h2 { font-size:19px }
+}
+@media(max-width:370px) { #admin { --pad:9px } }
+
+/* Time menus */
+#admin :is(#single-hours,#week-hours,#all-hours) .period-row select {
+  border-radius:9px; background-color:var(--paper); color:var(--ink); cursor:pointer;
+  border:1px solid var(--rule); padding:9px 5px; font-variant-numeric:tabular-nums;
+  transition:border-color .18s,box-shadow .18s; min-height:40px;
+}
+#admin .period-row select:disabled { cursor:default; opacity:.5 }
+#admin :is(#single-hours,#week-hours,#all-hours) select:enabled:is(:hover,:focus-visible,:open) {
+  outline:none; border-color:var(--link); box-shadow:0 0 0 3px var(--soft);
+}
+@supports (appearance:base-select) {
+  #admin .period-row select,#admin .period-row select::picker(select) { appearance:base-select }
+  #admin .period-row select { align-items:center; justify-content:space-between; gap:3px }
+  #admin .period-row select::picker-icon { content:""; width:7px; height:7px; border:solid var(--link); border-width:0 1.6px 1.6px 0; transform:rotate(45deg); margin:-3px 5px 0 0; transition:transform .2s }
+  #admin .period-row select:open::picker-icon { transform:rotate(225deg); margin-top:3px }
+  #admin .period-row select::picker(select) {
+    background:var(--surface); color:var(--ink); border:var(--edge); border-radius:14px;
+    padding:8px; box-shadow:0 14px 36px #07173126; max-height:min(310px,46dvh);
+    width:min(286px,92vw); margin-block:5px; overscroll-behavior:contain;
+    font:650 14px Onest,Arial,sans-serif; scrollbar-width:thin; scrollbar-color:var(--muted) transparent;
+  }
+  #admin .period-row select:open::picker(select) { display:grid; grid-template-columns:repeat(4,1fr); gap:4px }
+  #admin .period-row option { justify-content:center; padding:10px 4px; border-radius:7px; cursor:pointer }
+  #admin .period-row option::checkmark { display:none }
+  #admin .period-row select:last-child option:first-child { grid-column:2 }
+  #admin .period-row option:hover, #admin .period-row option:focus { background:var(--soft); color:var(--link) }
+  #admin .period-row option:checked { color:white; background:var(--brand) }
+}
+#admin #manage-reviews { background:var(--surface); padding:var(--pad); border:var(--edge); border-radius:13px }
+#moderation article { padding:24px 0; border-top:var(--edge); overflow-wrap:anywhere }
+#moderation .hint { margin-left:12px }
+#moderation p { white-space:pre-line; margin:12px 0 }
+#moderation .btn { min-height:40px; margin-right:20px; font-size:14px }
+#moderation .danger { color:var(--danger) }
+@media(max-width:1030px) {
+  #admin .admin-bar .admin-tools button { font-size:12px; padding-inline:5px }
+}
+@media(max-width:640px) {
+  #admin .admin-bar .admin-tools { display:grid; grid-template-columns:1fr 1fr }
+  #admin .admin-bar .admin-tools button { font-size:14px }
+  #admin :is(#single-hours,#week-hours,#all-hours) .period-row select { padding:8px 3px; font-size:13px; min-width:65px }
+}
+
+.bulk-hours {
+  display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:18px 0;
+  padding:15px; background:var(--soft); border-radius:12px;
+}
+#all-hours { flex:1 1 300px; min-width:0 }
+#all-hours .period-row { margin:0 }
+#all-hours label { white-space:nowrap }
+#admin #apply-week { min-height:40px; padding:8px 14px; font-size:14px; color:white; background:var(--brand); flex:auto }
+#admin #apply-week:hover { background:#2349ac }
+#admin #all-feedback { flex-basis:100%; margin:0; color:var(--ink) }
+#all-feedback:empty { display:none }
+@media(max-width:420px) {
+  .bulk-hours { padding:10px 7px }
+  #all-hours .period-row,#all-hours label { gap:4px }
+  #all-hours label { font-size:12px }
+  #all-hours .period-row span { display:none }
 }

@@ -30,7 +30,11 @@ try {
       await page.locator('#information').screenshot({path: 'docs/privacy' + (width === 390 ? '-mobile' : '') + '.png'});
       await page.click('#information .close');
       await page.evaluate(() => window.scrollTo(0,0));
-      if (await page.isVisible('#gallery')) {
+      if (width === 390) await page.click('.menu');
+      await page.click('nav a[href*="gallery"]');
+      await page.waitForSelector('.photos button');
+      await page.evaluate(() => Promise.all(Array.from(document.querySelectorAll('img[src]'), img => { img.loading = 'eager'; return img.decode(); })));
+      {
         const bounds = await page.locator('#gallery').boundingBox();
         await page.screenshot({
           path: 'docs/' + (width === 1440 ? 'gallery' : 'gallery-mobile') + '.png', fullPage: true,
@@ -38,10 +42,9 @@ try {
         });
       }
     }
-    console.log(width, await page.locator('.hero').boundingBox());
+    console.log(width, await page.locator('main').boundingBox());
     if (width === 390 || width === 1440) {
-      if (width === 390) await page.click('.menu');
-      await page.click('nav a[href="#booking"]');
+      await page.click('.top-tools a');
       assert.ok(await page.isVisible('#request'));
       assert.ok(!await page.isVisible('#booking'));
       const suffix = width === 390 ? '-mobile' : '';

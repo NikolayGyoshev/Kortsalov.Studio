@@ -208,6 +208,7 @@
   }
 
   function selectPanel(id) {
+    $('.schedule-source').hidden = id === 'show-reviews';
     for (const button of document.querySelectorAll('.admin-tools button')) {
       const active = button.id === id;
       button.setAttribute('aria-pressed', String(active));
@@ -234,7 +235,7 @@
     if (!records.length && list.id === 'all-entries') {
       list.append(make('p', entries.length ? 'Няма съвпадения. Опитай с друго име или дата.' : 'Няма предстоящи резервации.', 'empty-list'));
     }
-    for (const { slot, data, delivery } of records) {
+    for (const { slot, data, delivery, cal } of records) {
       const row = make('article', '', 'entry');
       const date = make('div', '', 'entry-date');
       date.append(make('strong', slot.slice(11)), make('span', schedule.dayLabel(slot.slice(0, 10))));
@@ -244,6 +245,11 @@
       row.append(date, client);
       if (!schedule.fits(slot, settings)) row.append(make('p', 'Извън новото работно време', 'error'));
       if (delivery === 'failed') row.append(make('p', 'Разписката не беше изпратена.', 'error'));
+      if (cal) {
+        row.append(make('span','Cal.com · до ' + data.end,'hint'));
+        list.append(row);
+        continue;
+      }
       const actions = make('div', '', 'entry-actions');
       function action(text, fn) {
         const button = make('button', text);
@@ -286,7 +292,8 @@
     const slots = schedule.timesFor(period).map(time => {
       const slot = date + ' ' + time;
       let state = 'free';
-      if (records.some(row => schedule.overlaps(row.slot.slice(11), time))) state = 'booked';
+      if (records.some(row => row.cal ? time < row.data.end && row.slot.slice(11) < schedule.range(time).slice(-5)
+        : schedule.overlaps(row.slot.slice(11), time))) state = 'booked';
       else if (slot <= now) state = 'past';
       else if (config.blockedSlots.some(b => b.startsWith(date) && schedule.overlaps(b.slice(11), time))) state = 'fixed';
       else if (pauses.some(t => schedule.overlaps(t, time))) state = 'paused';
@@ -434,6 +441,8 @@
     displayEntries($('#day-entries'), dayEntries(selected));
   }
   function drawHours(values = settings) {
+    $('#all-hours').replaceChildren(periodRow('Всички дни', values.hours.find(Boolean) || null));
+    $('#all-feedback').textContent = '';
     $('#week-hours').replaceChildren(...values.hours.map((period, i) => periodRow(schedule.dayNames[i], period, settings.hours[i])));
     form.elements.address.value = values.address;
     form.elements.phone.value = values.phone;
@@ -441,11 +450,53 @@
     form.querySelector('[type=submit]').disabled = true;
     if (values !== settings) updateDirty();
   }
+  $('#apply-week').onclick = () => {
+    const period = readRow($('#all-hours'));
+    const feedback = $('#all-feedback');
+    const hours = Array(7).fill(period);
+    if (schedule.validateSettings({ ...settings, hours })) {
+      feedback.textContent = 'Провери началния и крайния час. Остави време за поне едно подстригване.';
+      return;
+    }
+    const days = $('#week-hours');
+    const previous = Array.from(days.children, row =>
+      Array.from(row.querySelectorAll('select'), input => Number(input.value)));
+    days.replaceChildren(...hours.map((value,i) => periodRow(schedule.dayNames[i],value,previous[i])));
+    updateDirty();
+    feedback.textContent = (period ? interval(period) : 'Почивка') + ' за всички дни, включително събота и неделя.' +
+      (dirty ? ' Прегледай графика и запази промените.' : '');
+  };
   async function load() {
     calendar = await getAvailability();
     const result = await api('admin-list');
+    renderReviews(result.reviews || []);
     settings = result.settings;
     entries = result.entries;
+  }
+  function renderReviews(reviews) {
+    const list = $('#moderation');
+    list.replaceChildren();
+    if (!reviews.length) list.append(make('p','Все още няма отзиви.','empty-list'));
+    for (const {id,author,rating,comment,published} of reviews) {
+      const item = make('article','');
+      item.append(make('strong',author + ' · ' + rating + '/5'),
+        make('span',published ? 'Одобрен' : 'Чака одобрение','hint'),make('p',comment));
+      for (const action of published ? ['delete'] : ['publish','delete']) {
+        const remove = action === 'delete';
+        const button = make('button',remove ? 'Изтрий' : 'Одобри',remove ? 'text-btn danger' : 'btn primary');
+        button.type = 'button';
+        button.onclick = async () => {
+          if (remove && await ask('Изтриване на отзив','Отзивът от ' + author + ' ще бъде изтрит окончателно.', 'Изтрий',[],{danger:true}) !== 'accept') return;
+          run(async () => {
+            await api('admin-review',{id,action});
+            await load();
+            notify(remove ? 'Отзивът е изтрит.' : 'Отзивът е одобрен.');
+          },button);
+        };
+        item.append(button);
+      }
+      list.append(item);
+    }
   }
   async function reload() {
     await load();
@@ -454,10 +505,10 @@
     filterEntries();
     drawHours();
   }
-  async function save(next) {
+  async function save(next,forceSync=false) {
     const error = schedule.validateSettings(next);
     if (error) return notify(error, true);
-    const result = await api('admin-settings', { settings: next, version: JSON.stringify(settings) });
+    const result = await api('admin-settings', { settings: next, version: JSON.stringify(settings),forceSync });
     settings = result.settings;
     dirty = false;
     await reload();
@@ -506,12 +557,20 @@
   $('#today').onclick = async () => { if (selected !== calendar.today && await canLeave()) selectDay(calendar.today); };
   $('#end-move').onclick = () => { moving = null; selectDay(selected); };
   $('#single-hours').onchange = () => { updateDirty(); renderDay(); };
-  form.oninput = updateDirty;
+  form.oninput = event => {
+    $('#all-feedback').textContent = '';
+    if (!event.target.closest('#all-hours')) updateDirty();
+  };
   dayForm.onsubmit = form.onsubmit = event => {
     event.preventDefault();
     if (dirty) reviewChanges();
   };
   $('#day-reset').onclick = () => reviewChanges(true);
+  $('#sync-hours').hidden = !config.calSync;
+  $('#sync-hours').onclick = async () => {
+    if (await ask('Изпрати графика към Cal.com', 'Това ще замени седмичното работно време в свързания график и ще приложи изключенията от сайта. Ще се запазят и текущите редакции.', 'Изпрати', changes()) === 'accept')
+      await run(() => save(currentSettings(),true));
+  };
   for (const button of document.querySelectorAll('.admin-tools button')) {
     button.onclick = async () => {
       if (button.getAttribute('aria-pressed') === 'true' || !await canLeave()) return;
@@ -524,7 +583,10 @@
     $('#sign-in').hidden = true;
     $('#dashboard').hidden = false;
     $('#logout').hidden = calendar.demo;
-    $('#mode-note').textContent = config.calEvent ? 'Онлайн резервациите и свободните часове се управляват отделно в Cal.com. Този календар не се синхронизира с тях.' :
+    $('#panel-label').textContent = calendar.demo ? 'Управление · Демо' : 'Управление';
+    $('#online-bookings').hidden = !config.calEvent;
+    $('#mode-note').textContent = config.calSync ? 'Промените в работното време се изпращат към Cal.com при запазване. Онлайн резервациите се обновяват при известие от Cal.com.' :
+      config.calEvent ? 'Промените в този график не засягат онлайн часовете в Cal.com.' :
       calendar.testing ? 'Писмата отиват до тестовия адрес.' : 'Часовете са в българско време.';
     selectPanel('show-calendar');
     recoverDraft();

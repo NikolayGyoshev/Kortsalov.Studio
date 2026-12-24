@@ -6,13 +6,14 @@ import { extname, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { smtpSettings } from './mail.js';
 import { reservations } from './reservations.js';
+import { calSettings } from './cal-sync.js';
 import './config.js';
 import './schedule.js';
 
 const root = import.meta.dirname;
 const schedule = globalThis.StudioSchedule;
 const dbPath = resolve(root, 'data', 'calendar.sqlite');
-const files = new Set(['index.html', 'admin.html', 'style.css', 'admin.css', 'config.js', 'schedule.js', 'client.js', 'app.js', 'admin.js', 'theme.js']);
+const files = new Set(['index.html', 'gallery.html', 'gallery.js', 'admin.html', 'style.css', 'admin.css', 'config.js', 'schedule.js', 'cal.js', 'client.js', 'app.js', 'admin.js', 'theme.js']);
 const types = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp',
@@ -77,24 +78,26 @@ function eventLink(value) {
   return url.origin + url.pathname;
 }
 
-export function studioServer({ mail = smtpSettings(process.env), filename = dbPath, now = () => new Date(), localPreview = false, calEvent = process.env.CAL_EVENT_URL } = {}) {
+export function studioServer({ mail = smtpSettings(process.env), filename = dbPath, now = () => new Date(), localPreview = false, calEvent = process.env.CAL_EVENT_URL, sync = calSettings(process.env) } = {}) {
   const config = globalThis.STUDIO;
   const approved = src => localPreview || config.publishedPhotos.some(name => src === 'assets/photos/' + name);
   const catalog = { ...config, calEvent: eventLink(calEvent ?? config.calEvent), photos: config.photos.filter(photo => approved(photo.src)),
     aboutPhotos: config.aboutPhotos.filter(approved) };
+  if (sync && (!mail || !catalog.calEvent)) throw new Error('CAL_SYNC изисква STUDIO_LIVE, поща и CAL_EVENT_URL.');
+  catalog.calSync = !!sync;
   const db = mail ? openCalendar(filename) : null;
-  const api = db && reservations(db, mail, now);
+  const api = db && reservations(db, mail, now, catalog.calEvent, sync);
   api?.purge();
   const cleanup = api && setInterval(() => {
     try { api.purge(); } catch { console.error('Грешка при изчистване на минали резервации.'); }
   }, 3600000).unref();
   const routes = new Set(['booking', 'contact', 'inspect', 'move', 'login', 'verify', 'logout', 'session',
-    'admin-list', 'admin-settings', 'admin-move', 'admin-cancel', 'admin-receipt']);
+    'review', 'admin-review', 'admin-list', 'admin-settings', 'admin-move', 'admin-cancel', 'admin-receipt']);
   const limited = limitRequests();
   const server = createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'same-origin');
-    res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+    res.setHeader('Content-Security-Policy', "default-src 'self'; connect-src 'self' https://api.cal.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
     try {
       let pathname;
       try {
@@ -108,6 +111,17 @@ export function studioServer({ mail = smtpSettings(process.env), filename = dbPa
         return json(res, 200, { ...calendar, settings: { hours, address, phone } });
       }
       if (['GET', 'HEAD'].includes(req.method)) return await serveFile(req, res, pathname, catalog);
+      if (req.method === 'POST' && pathname === '/api/cal-webhook' && api?.cal) {
+        const parts = [];
+        let total = 0;
+        for await (const part of req) {
+          total += part.length;
+          if (total > 524288) return json(res,413,{});
+          parts.push(part);
+        }
+        const {status=200,...body} = await api.cal.webhook(Buffer.concat(parts),req.headers['x-cal-signature-256']);
+        return json(res,status,body);
+      }
       const kind = pathname.slice(5);
       if (req.method !== 'POST' || !pathname.startsWith('/api/') || !routes.has(kind)) {
         return json(res, 404, { error: 'Невалидна заявка.' });

@@ -4,6 +4,8 @@ globalThis.studioClient = (() => {
   const storageKey = 'ak-studio-demo-v1';
   const settingsKey = 'ak-demo-settings';
   const detailsKey = 'ak-demo-session';
+  const reviewKey = 'ak-demo-reviews';
+  const demoReviews = () => read(reviewKey, []);
   const read = (key, fallback, session = false) => {
     try { return JSON.parse((session ? sessionStorage : localStorage).getItem(key)) ?? fallback; }
     catch { return fallback; }
@@ -43,10 +45,19 @@ globalThis.studioClient = (() => {
   }
   function demoAction(kind, body) {
     loadDemo();
+    if (kind === 'review' || kind === 'admin-review') {
+      let rows = demoReviews();
+      if (kind === 'review') rows.unshift({ ...body, id:Date.now(), published:false });
+      else if (body.action === 'delete') rows = rows.filter(r => r.id !== body.id);
+      else rows.forEach(r => { if (r.id === body.id) r.published = true; });
+      try { localStorage.setItem(reviewKey, JSON.stringify(rows)); }
+      catch { problem('Браузърът не позволява локално запазване.', 400); }
+      return { ok:true };
+    }
     if (kind === 'admin-list') {
       const entries = reservations.filter(slot => slot > schedule.localNow(new Date())).sort()
         .map(slot => ({ slot, data: details[slot] }));
-      return { entries, settings };
+      return { entries, settings, reviews:demoReviews() };
     }
     if (kind === 'admin-settings') {
       if (body.version && body.version !== JSON.stringify(settings)) problem('Графикът се промени. Презареди страницата.', 409);
@@ -103,8 +114,8 @@ globalThis.studioClient = (() => {
     }
     demo = true;
     loadDemo();
-    return calendar();
+    return { ...calendar(), reviews:demoReviews().filter(r => r.published).slice(0,6) };
   }
-  return { api, getAvailability, reset, storageKey, settingsKey,
+  return { api, getAvailability, reset, storageKey, settingsKey, reviewKey,
     changed: () => reservations.length > 0 || JSON.stringify(settings) !== JSON.stringify(schedule.defaults) };
 })();

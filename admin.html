@@ -30,6 +30,7 @@
         <button type="button" id="show-calendar" aria-pressed="true" aria-controls="planner"><svg class="icon"><use href="#calendar"/></svg>Календар</button>
         <button type="button" id="show-bookings" aria-pressed="false" aria-controls="appointments"><svg class="icon"><use href="#list"/></svg>Резервации</button>
         <button type="button" id="show-hours" aria-pressed="false" aria-controls="work-form"><svg class="icon"><use href="#clock"/></svg>Работно време</button>
+        <button type="button" id="show-reviews" aria-pressed="false" aria-controls="manage-reviews"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .9-5.2 5 1.4 7-6.2-3.5-6.2 3.5 1.4-7-5.2-5 7-.9Z"/></svg>Отзиви</button>
       </div>
       <button class="circle" id="theme" type="button" aria-label="Тъмен режим">
         <svg class="icon moon" viewBox="0 0 24 24"><path d="M21 13A9.1 9.1 0 0 1 11 3a9.1 9.1 0 1 0 10 10Z"/></svg>
@@ -53,9 +54,13 @@
       </section>
       <div id="dashboard" hidden>
         <div class="admin-title">
-          <div class="panel-name"><h1 id="page-title">Календар</h1></div>
-          <div class="studio-context"><span id="local-date"></span></div>
+          <div class="panel-name"><p id="panel-label">Управление</p><h1 id="page-title">Календар</h1></div>
+          <div class="studio-context"><svg class="icon"><use href="#calendar"/></svg><span id="local-date"></span></div>
         </div>
+        <aside class="schedule-source">
+          <p id="mode-note" class="hint"></p>
+          <a id="online-bookings" href="https://app.cal.com/bookings/upcoming" target="_blank" rel="noopener noreferrer" hidden>Резервации в Cal.com</a>
+        </aside>
         <div id="moving" hidden>
           <p>Избери нов ден и свободен час за <strong id="moving-label"></strong></p>
           <button class="text-btn" id="end-move">Откажи промяната</button>
@@ -102,10 +107,20 @@
           </div>
           <div id="all-entries"></div>
         </section>
+        <section id="manage-reviews" class="sheet" hidden>
+          <h2>Отзиви от клиенти</h2>
+          <p class="hint">Провери текста за лични данни. На сайта се показват последните шест одобрени отзива.</p>
+          <div id="moderation"></div>
+        </section>
         <form id="work-form" method="post" hidden>
           <section class="sheet">
             <h2>Работна седмица</h2>
             <p class="hint">Графикът се повтаря всяка седмица. Отделни дати се променят в календара.</p>
+            <div class="bulk-hours">
+              <div id="all-hours"></div>
+              <button type="button" class="btn" id="apply-week">Приложи за 7 дни</button>
+              <p id="all-feedback" class="hint" role="status"></p>
+            </div>
             <div class="hours-labels" aria-hidden="true"><span>Ден</span><span>От</span><span>До</span></div>
             <div id="week-hours"></div>
           </section>
@@ -118,11 +133,11 @@
             <p class="hint">Всички часове са в българско време. Промените запазват съществуващите резервации.</p>
           </section>
           <div class="work-actions">
+            <button type="button" class="text-btn" id="sync-hours" hidden>Изпрати графика към Cal.com</button>
             <span id="work-state" role="status"></span>
             <button class="btn primary" type="submit">Запази промените</button>
           </div>
         </form>
-        <p id="mode-note" class="hint"></p>
       </div>
     </main>
     <dialog id="decision" aria-labelledby="question" aria-describedby="explanation">

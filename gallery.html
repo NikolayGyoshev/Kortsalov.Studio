@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="x-dns-prefetch-control" content="off">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fa">
+  <title>Прически · Kortsalov Studio</title>
+  <meta name="description" content="Разгледай прическите на Ангел Корцалов в Kortsalov Studio.">
+  <meta property="og:site_name" content="Kortsalov Studio">
+  <meta property="og:title" content="Kortsalov Studio — Ангел Корцалов">
+  <link rel="icon" href="assets/ak.svg">
+  <script src="theme.js"></script>
+  <link rel="preload" href="assets/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="config.js"></script>
+  <script defer src="gallery.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  </svg>
+  <a class="skip" href="#gallery">Към снимките</a>
+  <header id="home">
+    <div class="wrap topbar">
+      <a href="index.html#home" class="brand" aria-label="АК · Kortsalov Studio, начало"><img src="assets/ak.svg" alt="АК" width="73" height="47"><span class="wordmark">Kortsalov <small>Studio</small></span></a>
+      <nav aria-label="Основна навигация" id="nav">
+        <a href="index.html#home">Начало</a>
+        <a href="gallery.html" aria-current="page">Галерия</a>
+        <a href="index.html#reviews">Отзиви</a>
+        <a href="index.html#about">За мен</a>
+        <a href="index.html#contact">Контакти</a>
+      </nav>
+      <div class="top-tools">
+        <button class="circle" id="theme" type="button" aria-label="Тъмен режим" title="Тъмен режим">
+          <svg class="icon moon" viewBox="0 0 24 24"><path d="M21 13A9.1 9.1 0 0 1 11 3a9.1 9.1 0 1 0 10 10Z"/></svg>
+          <svg class="icon day" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+        <a class="btn top-cta" href="index.html#booking">Запази час</a>
+      </div>
+      <button class="menu" aria-label="Меню" aria-controls="nav" aria-expanded="false"><span></span><span></span></button>
+    </div>
+  </header>
+  <main class="wrap section gallery" id="gallery">
+    <div class="gallery-head">
+      <h1>Прически</h1>
+      <span id="picture-total"></span>
+    </div>
+    <p id="no-pictures" hidden>Скоро тук ще има снимки от студиото.</p>
+    <div class="photos" role="group" aria-label="Прически на клиенти"></div>
+  </main>
+  <dialog id="lightbox" aria-label="Галерия">
+    <button class="circle close" type="button" aria-label="Затвори"><svg class="icon"><use href="#cross"/></svg></button>
+    <img alt="" draggable="false">
+    <div class="photo-controls">
+      <div aria-live="polite" aria-atomic="true">
+        <small id="photo-count"></small>
+        <p id="photo-caption"></p>
+      </div>
+      <button class="circle" id="photo-prev" type="button" aria-label="Предишна снимка"><svg class="icon reverse"><use href="#arrow"/></svg></button>
+      <button class="circle" id="photo-next" type="button" aria-label="Следваща снимка"><svg class="icon"><use href="#arrow"/></svg></button>
+    </div>
+  </dialog>
+</body>
+</html>

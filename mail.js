@@ -42,12 +42,13 @@ export async function send(mail, target, letter, replyTo) {
 
 export function receipt(mail, data, settings, token, event) {
   const cancelled = event === 'cancel';
-  const title = cancelled ? 'Часът е отменен' : event === 'move' ? 'Промяна на часа' : 'Заявка за подстригване';
+  const title = cancelled ? 'Часът е отменен' : event === 'move' ? 'Промяна на часа' : data.cal ? 'Часът е потвърден' : 'Заявка за подстригване';
   const date = schedule.dayLabel(data.date);
   const link = (mail.site || 'http://127.0.0.1:3000') + '/#change=' + token;
   const subject = title + ' · ' + date + ' · ' + data.start;
   const rows = schedule.receiptRows(data, settings);
   const note = cancelled ? 'За нов час отвори сайта.' :
+    data.cal ? 'За промяна избери нов час в календара на Kortsalov Studio. Линкът е личен и важи до началото на часа.' :
     'Ангел ще се свърже с теб за потвърждение. Линкът е личен и важи до началото на часа.';
   const href = cancelled ? mail.site + '/#booking' : link;
   const action = cancelled ? 'Запази нов час' : 'Промени часа';

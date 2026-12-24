@@ -38,8 +38,21 @@ try {
     await page.evaluate(() => document.fonts.ready);
     await page.waitForSelector('.times button', {state:'attached'});
     assert.ok(!await page.isVisible('#booking'));
-    for (const area of ['#gallery', '#contact']) {
-      const links = await page.locator(area + ' .socials a').evaluateAll(elements =>
+    await page.click('#write-review');
+    await page.click('#feedback [value="4"]');
+    await page.fill('#feedback [name=author]', 'Тест');
+    await page.fill('#feedback [name=comment]', 'Пробен текст <b>тест</b>');
+    await page.click('#feedback [type=submit]');
+    await page.waitForSelector('#review-status:not(:empty)');
+    assert.equal(await page.locator('#review-list figure').count(),0);
+    if (!demo) {
+      const forbidden = await page.request.post(url+'/api/admin-review',{data:{id:1,action:'publish'}});
+      assert.equal(forbidden.status(),401);
+      assert.deepEqual((await (await page.request.get(url+'/api/availability')).json()).reviews,[]);
+    }
+    assert.equal(await page.locator('nav a[href="#booking"], .hero .eyebrow, .gallery-head button, .gallery-head a, #gallery .socials').count(), 0);
+    {
+      const links = await page.locator('#contact .socials a').evaluateAll(elements =>
         elements.map(a => [a.href, a.target, a.rel]));
       assert.deepEqual(links, [
         ['https://www.instagram.com/a_korcalov/', '_blank', 'noopener noreferrer'],
@@ -53,15 +66,15 @@ try {
     await page.click('#contact-form [data-info="privacy"]');
     assert.ok(await page.isVisible('#privacy'));
     await page.keyboard.press('Escape');
-    await page.locator('#portrait img.active').evaluate(img => img.decode());
-    await page.click('#slide-next');
-    assert.equal(await page.textContent('#slide-index'), '02');
-    await page.click('#slide-prev');
-    assert.equal(await page.textContent('#slide-index'), '01');
+    assert.equal(await page.locator('.barber-tools .blade').count(), 2);
+    assert.equal(await page.locator('.photos').count(),0);
+    await page.click('nav a[href*="gallery"]');
+    await page.waitForSelector('#gallery');
     const photos = page.locator('.photos button');
     const count = await photos.count();
+    assert.ok(count > 0);
     if (count) {
-      await page.click('nav a[href="#gallery"]');
+      assert.equal(count,await page.evaluate(() => STUDIO.photos.length));
       await photos.first().click();
       await page.click('#photo-prev');
       assert.equal(await page.textContent('#photo-count'), count + ' / ' + count);
@@ -73,8 +86,8 @@ try {
       }
       await page.click('#lightbox .close');
       assert.ok(!await page.isVisible('#lightbox'));
-      await page.click('.gallery-head a');
     }
+    await page.click('.top-tools a');
     await page.waitForSelector('#request[open]');
     assert.ok(await page.locator('#request').evaluate(el => el.scrollHeight <= el.clientHeight));
     await page.fill('#booking-form [name=name]', 'Тест Клиент');
@@ -132,6 +145,9 @@ try {
     assert.match(await page.title(), /Kortsalov Studio/);
     assert.ok(page.url().endsWith(demo ? '?admin' : '/admin.html'));
     assert.equal(await page.locator('dialog[open]').count(), 0);
+    await page.click('#show-reviews');
+    await page.click('#moderation .primary');
+    await page.waitForSelector('#moderation article:not(:has(.primary))');
     await page.click('#show-bookings');
     await page.locator('#appointments .entry-actions button').first().click();
     await page.waitForSelector('#moving');
@@ -165,8 +181,7 @@ try {
     assert.match(await selectedSlot.textContent(), /Блокиран/);
     await page.click('#day-save');
     await page.click('#accept');
-    await page.waitForSelector('#admin-status:not(:empty)');
-    assert.match(await page.textContent('#admin-status'), /запазени/);
+    await page.waitForSelector('#admin-status:has-text("Промените са запазени")');
     assert.ok(!(await page.evaluate(async date => (await studioClient.getAvailability()).slots[date], day)).includes(chosen));
     await page.click('#day-reset');
     await page.click('#accept');
@@ -225,9 +240,9 @@ try {
     }
     await page.click('#work-form [type=submit]');
     await page.click('#accept');
-    await page.waitForSelector('#admin-status:not(:empty)');
-    assert.match(await page.textContent('#admin-status'), /запазени/);
-    await page.fill('#work-form [name=phone]', '0000000000');
+    await page.waitForSelector('#admin-status:has-text("Промените са запазени")');
+    await page.locator('#work-form [name=phone]').pressSequentially('0000000000');
+    await page.waitForSelector('#work-state:not(:empty)');
     await page.click('#show-bookings');
     await page.click('#accept');
     await page.waitForSelector('#appointments');
@@ -245,6 +260,28 @@ try {
     assert.equal(await page.getAttribute('html','data-theme'), 'dark');
     assert.match(await page.textContent('#hours'), /09:30/);
     assert.equal(await page.locator('[data-address]').first().textContent(), 'Примерен адрес');
+    assert.equal(await page.textContent('#review-list figcaption'),'Тест');
+    assert.equal(await page.textContent('#review-list span'),'★★★★☆');
+    assert.equal(await page.locator('#review-list b').count(),0);
+    await page.click('#manage');
+    await page.click('#show-hours');
+    const bulk = page.locator('#all-hours select');
+    await bulk.first().selectOption('9.25');
+    await bulk.last().selectOption('9.5');
+    await page.click('#apply-week');
+    assert.equal(await page.locator('#week-hours select').first().inputValue(),'9.5');
+    await bulk.last().selectOption('17.75');
+    await page.click('#apply-week');
+    assert.equal(await page.locator('#week-hours input:checked').count(),7);
+    assert.equal(await page.inputValue('#work-form [name=address]'),'Примерен адрес');
+    await page.click('#work-form [type=submit]');
+    await page.click('#accept');
+    await page.waitForSelector('#admin-status:has-text("Промените са запазени")');
+    assert.deepEqual(await page.evaluate(async () => (await studioClient.api('admin-list')).settings.hours),
+      Array(7).fill([9.25,17.75]));
+    await page.uncheck('#all-hours input');
+    await page.click('#apply-week');
+    assert.equal(await page.locator('#week-hours select:disabled').count(),14);
     assert.deepEqual(errors, []);
     console.log(demo ? 'Самостоятелен файл — OK' : 'Заявка през локалния сървър с тестова поща — OK');
     await page.close();
@@ -261,12 +298,9 @@ try {
       if (!request.url().startsWith('http://127.0.0.1:')) external.push(request.url());
     });
     await page.goto('http://127.0.0.1:' + publicServer.address().port);
-    await page.waitForSelector('.times button', {state:'attached'});
-    assert.equal(await page.locator('.portrait img:not([alt="АК"])').count(), globalThis.STUDIO.publishedPhotos.length);
+    assert.equal(await page.locator('.hero img').count(), 0);
     await page.click('#theme');
-    const calLinks = await page.locator('a[href="https://cal.com/akortsalov/45min"]').count();
-    assert.equal(calLinks, 6);
-    assert.equal(await page.locator('a[href="#booking"]').count(), 0);
+    assert.equal(await page.locator('a[href="#booking"]').count(), 4);
     await page.click('footer [data-info=privacy]');
     await page.click('#privacy [data-info=storage]');
     assert.ok(await page.isVisible('#storage'));
@@ -289,6 +323,59 @@ try {
       await tab.close();
     }
     assert.deepEqual(external, []);
+    const date = new Date(Date.now()+86400000).toISOString().slice(0,10);
+    let reads = 0, posts = [];
+    await page.route('https://api.cal.com/**', route => {
+      const req = route.request();
+      const headers = { 'access-control-allow-origin':'*' };
+      if (req.method() === 'POST') {
+        posts.push(req.postDataJSON());
+        return route.fulfill({headers,json:{status:'success',data:{uid:'test',status:'accepted'}}});
+      }
+      const hour = ++reads === 1 ? '10' : '11';
+      const slot = {start:date+'T'+hour+':00:00Z',end:date+'T'+hour+':45:00Z'};
+      return route.fulfill({headers,json:{status:'success',data:{[date]:[slot]}}});
+    });
+    await page.click('.hero a');
+    for (const [key,value] of Object.entries({name:'Test User',phone:'0888888888',email:'test@example.com'}))
+      await page.fill('#booking-form [name='+key+']',value);
+    await page.click('#booking-form [type=submit]');
+    await page.click('.times button');
+    await page.click('#proceed');
+    await page.waitForFunction(() => document.querySelector('#calendar-error').textContent && document.querySelector('#proceed').disabled);
+    assert.equal(posts.length,0);
+    await page.waitForFunction(() => document.querySelector('.times button')?.textContent ===
+      new Date(new Date(Date.now()+86400000).toISOString().slice(0,10)+'T11:00:00Z').toLocaleTimeString('en-GB',{timeZone:'Europe/Sofia',hour:'2-digit',minute:'2-digit'}));
+    await page.click('.times button');
+    await page.click('#proceed');
+    await page.waitForSelector('#result');
+    assert.equal(posts.length,1);
+    assert.equal(posts[0].start,date+'T11:00:00.000Z');
+    assert.equal(posts[0].attendee.phoneNumber,'+359888888888');
+    await page.route('**/api/availability',async route=>{
+      const local = await route.fetch();
+      await route.fulfill({json:{...await local.json(),demo:false}});
+    });
+    const token = 'cal-' + 'a'.repeat(64);
+    await page.route('**/api/inspect',route=>route.fulfill({json:{slot:date+' 09:00',end:'09:45',cal:true}}));
+    let change;
+    await page.route('**/api/move',route=>{
+      change=route.request().postDataJSON();
+      return route.fulfill({json:{receipt:true}});
+    });
+    await page.goto('about:blank');
+    await page.goto('http://127.0.0.1:'+publicServer.address().port+'/#change='+token);
+    await page.waitForSelector('#booking[open]');
+    assert.match(await page.textContent('#change-old'),/09:00 – 09:45/);
+    await page.click('.times button');
+    await page.click('#proceed');
+    await page.click('#confirm-move');
+    await page.waitForSelector('#result[open]');
+    assert.equal(change.token,token);
+    assert.equal(change.date,date);
+    assert.ok(change.end.endsWith(':45'));
+    assert.equal(posts.length,1);
+    console.log('Cal.com — зает час и пробно потвърждение — OK');
     console.log('Публична галерия, мобилен изглед, поверителност и социални линкове — OK');
   } finally { publicServer.close(); }
 } finally {
