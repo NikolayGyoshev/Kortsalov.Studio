@@ -20,10 +20,16 @@ test('Cal.com signed delivery, booking changes, cancellation and schedule edits'
   const next = {...original,uid:'next',rescheduledFromUid:'old',start:'2030-07-02T11:00:00Z',end:'2030-07-02T11:45:00Z'};
   const signingKey = 'test-signing-key-not-for-production';
   const ok = data => Response.json({status:'success',data});
-  let moves=0, fail=false;
+  let moves=0, cancels=0, fail=false;
   const request = async (url,options) => {
     const path = new URL(url).pathname;
     if (path === '/v2/slots') return ok({day:[{start:next.start,end:next.end}]});
+    if (path === '/v2/bookings/next/cancel') {
+      assert.equal(options.headers.Authorization,undefined);
+      assert.equal(JSON.parse(options.body).cancelSubsequentBookings,undefined);
+      cancels++;
+      return fail ? Response.json({}, {status:503}) : ok({...next,status:'cancelled'});
+    }
     if (path === '/v2/bookings/old/reschedule') {
       assert.equal(options.headers.Authorization,undefined);
       assert.deepEqual(JSON.parse(options.body),{start:'2030-07-02T11:00:00.000Z'});
@@ -61,6 +67,7 @@ test('Cal.com signed delivery, booking changes, cancellation and schedule edits'
   assert.equal(inbox.length,1);
   assert.equal(inbox[0].to,email);
   assert.match(inbox[0].text,/13:00 – 13:45/);
+  assert.match(inbox[0].text,/45 минути · 10 €\n/);
   const token = inbox[0].text.split('#change=')[1];
   const info = await (await post('inspect',{token})).json();
   assert.deepEqual(info,{slot:'2030-07-01 13:00',end:'13:45',cal:true});
@@ -74,12 +81,25 @@ test('Cal.com signed delivery, booking changes, cancellation and schedule edits'
   const newToken = inbox[1].text.split('#change=')[1];
   assert.notEqual(newToken,token);
   await post('login',{email});
-  const login = await post('verify',{email,code:inbox.at(-1).text.match(/\d{8}/)[0]});
+  const login = await post('verify',{token:inbox.at(-1).text.split('#entry=')[1]});
   const auth = {cookie:login.headers.get('set-cookie').split(';')[0]};
   const admin = async()=> (await post('admin-list',{},auth)).json();
   const {entries,settings} = await admin();
   assert.equal(entries.length,1);
   assert.equal(entries[0].slot,'2030-07-02 14:00');
+  assert.ok(inbox[1].html.includes('https://test.invalid/#cancel='+newToken));
+  const cancel = {token:newToken,slot:entries[0].slot};
+  assert.equal((await post('cancel',{...cancel,token})).status,410);
+  assert.equal((await post('cancel',{...cancel,slot:info.slot})).status,410);
+  assert.equal(cancels,0);
+  fail=true;
+  assert.equal((await post('cancel',cancel)).status,502);
+  assert.equal((await post('inspect',cancel)).status,200);
+  fail=false;
+  assert.deepEqual(await (await post('cancel',cancel)).json(),{cancelled:true});
+  assert.equal((await post('cancel',cancel)).status,410);
+  assert.equal(cancels,2);
+  assert.equal((await admin()).entries.length,0);
   await hook('BOOKING_CANCELLED','next');
   assert.equal((await post('inspect',{token:newToken})).status,410);
   assert.equal((await admin()).entries.length,0);

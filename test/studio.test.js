@@ -11,18 +11,18 @@ const customer = {
   phone: '+359000000000', message: 'Късо подстригване'
 };
 
-async function setup(t, sendMail, options = {}) {
+async function setup(t, sendMail, options = {}, clock = now) {
   const mail = sendMail ? {
     transport: { sendMail }, from: 'studio@example.org', to: 'angel@example.org',
     site: 'https://salon.example.org', admins: ['angel@example.org', 'owner@example.org'], ...options
   } : null;
-  const server = studioServer({ mail, filename: ':memory:', now });
+  const server = studioServer({ mail, filename: ':memory:', now:clock });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => server.close());
   const base = 'http://127.0.0.1:' + server.address().port;
   return {
-    get: path => fetch(base + path),
+    get: (path, cookie = '') => fetch(base + path, {headers:{cookie}}),
     post: (kind = 'booking', data = customer, cookie = '') => fetch(base + '/api/' + kind, {
       method: 'POST', headers: { 'Content-Type': 'application/json', cookie }, body: JSON.stringify(data)
     })
@@ -120,21 +120,28 @@ test('Личният линк премества само съответната
   assert.equal((await post('move', info)).status, 410);
 });
 
-test('Достъп с код само за двамата администратори, промени в графика и изход', async t => {
+test('Достъп с личен линк само за двамата администратори, промени в графика и изход', async t => {
   const letters = [];
   const { get, post } = await setup(t, msg => letters.push(msg), { test: 'owner@example.org' });
   assert.equal((await post('admin-list', {})).status, 401);
   await post('login', { email: 'unknown@example.org' });
   assert.equal(letters.length, 0);
   for (const email of ['angel@example.org', 'owner@example.org']) {
-    await post('login', { email });
-    const code = letters.at(-1).text.match(/\d{8}/)[0];
+    await post('login', { account:email.split('@')[0] });
+    const entry = letters.at(-1).text.split('#entry=')[1];
     assert.equal(letters.at(-1).to, email);
     assert.equal((await post('verify', { email, code: '00000000' })).status, 401);
-    const login = await post('verify', { email, code });
+    const login = await post('verify', { token:entry });
     assert.equal(login.status, 200);
-    assert.equal((await post('verify', { email, code })).status, 401);
+    assert.equal((await post('verify', { token:entry })).status, 401);
     const cookie = login.headers.get('set-cookie').split(';')[0];
+    assert.equal((await (await get('/api/availability',cookie)).json()).canManage,true);
+    for (const path of ['/admin.html','/admin.js','/admin.css']) {
+      assert.equal((await get(path)).status,404);
+      const file = await get(path,cookie);
+      assert.equal(file.status,200);
+      assert.equal(file.headers.get('cache-control'),'no-store');
+    }
     const list = await (await post('admin-list', {}, cookie)).json();
     assert.ok(Array.isArray(list.entries));
     const settings = { ...list.settings, special: { '2027-01-04': [12.5, 14.5], '2027-01-05': null } };
@@ -144,11 +151,50 @@ test('Достъп с код само за двамата администрат
     assert.deepEqual(cal.slots[customer.date], ['12:30', '13:30']);
     assert.equal(cal.slots['2027-01-05'], undefined);
     await post('logout', {}, cookie);
+    assert.equal((await (await get('/api/availability',cookie)).json()).canManage,undefined);
+    assert.equal((await get('/admin.html',cookie)).status,404);
     assert.equal((await post('admin-settings', { settings }, cookie)).status, 401);
   }
 });
 
-test('Пробните писма отиват само до тестера, с изключение на кодовете за вход', async t => {
+test('Запомнен браузър има достъп за 30 дни само след потвърждение', async t => {
+  let time = now().getTime();
+  const letters = [];
+  const { get, post } = await setup(t, msg => letters.push(msg), {}, () => new Date(time));
+  await post('login',{account:'owner'});
+  await post('login',{account:'owner'});
+  assert.equal(letters.length,1);
+  const token = letters[0].text.split('#entry=')[1];
+  const login = await post('verify',{token,remember:true});
+  const header = login.headers.get('set-cookie');
+  assert.match(header,/Max-Age=2592000/);
+  const cookie = header.split(';')[0];
+  time += 30 * 86400000 - 1;
+  assert.equal((await get('/admin.html',cookie)).status,200);
+  time++;
+  assert.equal((await get('/admin.html',cookie)).status,404);
+});
+
+test('Личният линк изтича след 10 минути, а сесията след 8 часа', async t => {
+  let time = now().getTime();
+  const letters = [];
+  const { get, post } = await setup(t, msg => letters.push(msg), {}, () => new Date(time));
+  const request = async () => {
+    await post('login', {email:'angel@example.org'});
+    return letters.at(-1).text.split('#entry=')[1];
+  };
+  const token = await request();
+  time += 600000;
+  assert.equal((await post('verify',{token})).status,401);
+  const login = await post('verify',{token:await request()});
+  const cookie = login.headers.get('set-cookie').split(';')[0];
+  assert.equal((await get('/admin.html',cookie)).status,200);
+  time += 8 * 3600000;
+  assert.equal((await get('/admin.html',cookie)).status,404);
+  assert.equal((await post('admin-list',{},cookie)).status,401);
+});
+
+test('Пробните писма отиват само до тестера, с изключение на линковете за вход', async t => {
   const letters = [];
   const { post } = await setup(t, msg => letters.push(msg), { test: 'owner@example.org' });
   await post();
@@ -158,8 +204,8 @@ test('Пробните писма отиват само до тестера, с 
   const token = letters[1].text.split('#change=')[1];
   const email = 'angel@example.org';
   await post('login', { email });
-  const code = letters.at(-1).text.match(/\d{8}/)[0];
-  const cookie = (await post('verify', { email, code })).headers.get('set-cookie').split(';')[0];
+  const entry = letters.at(-1).text.split('#entry=')[1];
+  const cookie = (await post('verify', { token:entry })).headers.get('set-cookie').split(';')[0];
   const slot = '2027-01-04 11:00';
   assert.equal((await post('admin-move', { slot, date: customer.date, start: '13:00' }, cookie)).status, 200);
   assert.equal((await post('inspect', { token })).status, 410);
@@ -193,8 +239,8 @@ test('Сървърът пази съществуващата резерваци�
   assert.equal((await post()).status, 200);
   const email = 'angel@example.org';
   await post('login', { email });
-  const code = letters.at(-1).text.match(/\d{8}/)[0];
-  const cookie = (await post('verify', { email, code })).headers.get('set-cookie').split(';')[0];
+  const entry = letters.at(-1).text.split('#entry=')[1];
+  const cookie = (await post('verify', { token:entry })).headers.get('set-cookie').split(';')[0];
   const initial = { ...schedule.defaults };
   const version = JSON.stringify(initial);
   const settings = { ...initial, special: { [customer.date]: null }, pauses: { '2027-01-05': ['10:00'] } };

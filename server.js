@@ -42,7 +42,7 @@ async function serveFile(req, res, pathname, catalog) {
       res.writeHead(200, {
         'Content-Type': types[ext],
         'Content-Length': body.length,
-        'Cache-Control': photo ? 'no-store' : asset ? 'public, max-age=3600' : 'no-cache'
+        'Cache-Control': photo || name.startsWith('admin.') ? 'no-store' : asset ? 'public, max-age=3600' : 'no-cache'
       });
       return res.end(req.method === 'HEAD' ? undefined : body);
     } catch (error) {
@@ -85,13 +85,14 @@ export function studioServer({ mail = smtpSettings(process.env), filename = dbPa
     aboutPhotos: config.aboutPhotos.filter(approved) };
   if (sync && (!mail || !catalog.calEvent)) throw new Error('CAL_SYNC изисква STUDIO_LIVE, поща и CAL_EVENT_URL.');
   catalog.calSync = !!sync;
+  if (localPreview && sync?.preview) catalog.calPreview = true;
   const db = mail ? openCalendar(filename) : null;
   const api = db && reservations(db, mail, now, catalog.calEvent, sync);
   api?.purge();
   const cleanup = api && setInterval(() => {
     try { api.purge(); } catch { console.error('Грешка при изчистване на минали резервации.'); }
   }, 3600000).unref();
-  const routes = new Set(['booking', 'contact', 'inspect', 'move', 'login', 'verify', 'logout', 'session',
+  const routes = new Set(['booking', 'contact', 'inspect', 'move', 'cancel', 'login', 'verify', 'logout', 'session',
     'review', 'admin-review', 'admin-list', 'admin-settings', 'admin-move', 'admin-cancel', 'admin-receipt']);
   const limited = limitRequests();
   const server = createServer(async (req, res) => {
@@ -105,12 +106,21 @@ export function studioServer({ mail = smtpSettings(process.env), filename = dbPa
       } catch {
         return res.writeHead(400).end();
       }
+      if (catalog.calPreview && sync.preview(pathname, req, res)) return;
       if (req.method === 'GET' && pathname === '/api/availability') {
         const calendar = api ? api.availability() : schedule.calendar([], true, now());
+        const session = api && req.headers.cookie?.includes('ak_admin=') &&
+          await api.handle('session', {}, req, res);
         const { hours, address, phone } = calendar.settings;
-        return json(res, 200, { ...calendar, settings: { hours, address, phone } });
+        return json(res, 200, { ...calendar, ...(session?.active && {canManage:true}), settings: { hours, address, phone } });
       }
-      if (['GET', 'HEAD'].includes(req.method)) return await serveFile(req, res, pathname, catalog);
+      if (['GET', 'HEAD'].includes(req.method)) {
+        if (pathname.startsWith('/admin.')) {
+          const session = await api?.handle('session', {}, req, res);
+          if (!session?.active) return res.writeHead(404, {'Cache-Control':'no-store'}).end();
+        }
+        return await serveFile(req, res, pathname, catalog);
+      }
       if (req.method === 'POST' && pathname === '/api/cal-webhook' && api?.cal) {
         const parts = [];
         let total = 0;

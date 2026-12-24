@@ -14,7 +14,7 @@ function inline(file) {
   return 'data:' + type + ';base64,' + readFileSync(file).toString('base64');
 }
 const css = (read('style.css') + '\n' + read('admin.css')).replace(/url\((assets\/[^)]+)\)/g, (_, file) => 'url(' + inline(file) + ')');
-const licenses = ['lora', 'onest'].map(font => read('assets/fonts/' + font + '-LICENSE.txt')).join('\n');
+const licenses = ['lora', 'onest', 'prata'].map(font => read('assets/fonts/' + font + '-LICENSE.txt')).join('\n');
 const config = globalThis.STUDIO;
 // The standalone demo must never create a real appointment.
 config.calEvent = '';
@@ -39,7 +39,6 @@ const js = [
 ].join('\n');
 const html = read('index.html')
   .replaceAll('href="gallery.html"', 'href="?gallery"')
-  .replace('href="admin.html"', 'href="?admin"')
   .replace('<script src="theme.js"></script>', () => '<script>' + read('theme.js') + '</script>')
   .replace('<body>', '<body data-demo>')
   .replace(/<link rel="preload"[^>]+>/g, '')

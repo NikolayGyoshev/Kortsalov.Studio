@@ -8,7 +8,7 @@ const invalidLink = { status: 410, error: 'Невалиден или изтек�
 const mailError = { status: 502, error: 'Писмото не беше изпратено. Опитай отново след малко.' };
 
 export function reservations(db, mail, now, event, sync) {
-  const authorize = adminAuth(mail, now);
+  const authorize = adminAuth(mail, now, db);
   db.exec(`CREATE TABLE IF NOT EXISTS reviews (
     id INTEGER PRIMARY KEY AUTOINCREMENT, author TEXT NOT NULL, rating INTEGER NOT NULL,
     comment TEXT NOT NULL, published INTEGER NOT NULL DEFAULT 0)`);
@@ -107,8 +107,9 @@ export function reservations(db, mail, now, event, sync) {
       } finally { writing = false; }
       return { ok: true, settings: next };
     }
-    if (['inspect','move'].includes(kind) && typeof body.token === 'string' && /^cal-[a-f0-9]{64}$/.test(body.token))
+    if (['inspect','move','cancel'].includes(kind) && typeof body.token === 'string' && /^cal-[a-f0-9]{64}$/.test(body.token))
       return cal ? cal.change(kind,body) : invalidLink;
+    if (kind === 'cancel') return invalidLink;
     if (kind === 'inspect') {
       const record = linkRecord(body.token);
       return record ? { slot: record.slot } : invalidLink;

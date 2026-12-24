@@ -141,11 +141,23 @@ export function calSync(db, mail, now, settings, event, options) {
     const row = db.prepare("SELECT * FROM cal_visits WHERE tokenHash=? AND state='active'").get(digest(body.token));
     if (!row || row.slot <= stamp(now())) return invalid;
     if (kind === 'inspect') return {slot:row.slot,end:row.finish,cal:true};
-    if (moving.has(row.uid)) return conflict;
+    if (moving.has(row.uid)) return {status:409,error:'Вече се обработва промяна на този час.'};
     moving.add(row.uid);
     try {
+      if (body.slot !== row.slot) return invalid;
+      const original = await getBooking(row.uid);
+      if (original.uid !== row.uid || original.status !== 'accepted' || original.eventTypeId !== eventId ||
+          original.rescheduledToUid || stamp(original.start) !== row.slot ||
+          lookup.get(row.uid)?.tokenHash !== row.tokenHash) return invalid;
+      if (kind === 'cancel') {
+        const result = await call('bookings/'+row.uid+'/cancel','2026-02-25','POST',
+          {cancellationReason:'Отказ от клиента през сайта на Kortsalov Studio'},false);
+        if (result.uid !== row.uid || result.status !== 'cancelled') return unavailable;
+        retire.run(row.uid);
+        return {cancelled:true};
+      }
       const {date,start} = body;
-      if (body.slot !== row.slot || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d\d:\d\d$/.test(start) ||
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d\d:\d\d$/.test(start) ||
           date < today() || date >= s.shift(today(),globalThis.STUDIO.daysAhead)) return conflict;
       const query = new URLSearchParams({username,eventTypeSlug:slug,timeZone:'Europe/Sofia',
         format:'range',start:s.shift(date,-1),end:s.shift(date,1)});
@@ -153,9 +165,7 @@ export function calSync(db, mail, now, settings, event, options) {
       const slot = Object.values(slots).flat().find(item => stamp(item.start) === date+' '+start &&
         Date.parse(item.start) > now().getTime() && item.end && stamp(item.end).slice(11) === body.end);
       if (!slot) return conflict;
-      const original = await getBooking(row.uid);
-      if (original.status !== 'accepted' || original.eventTypeId !== eventId || original.rescheduledToUid ||
-          stamp(original.start) !== row.slot || !lookup.get(row.uid)?.tokenHash) return invalid;
+      if (lookup.get(row.uid)?.tokenHash !== row.tokenHash) return invalid;
       // Use attendee permissions, never the owner's override privileges.
       const result = await call('bookings/'+row.uid+'/reschedule','2026-02-25','POST',
         {start:new Date(slot.start).toISOString()},false);
@@ -164,7 +174,7 @@ export function calSync(db, mail, now, settings, event, options) {
       if (result.status !== 'accepted') return {pending:true};
       try { await visit(result.uid); } catch { return {receipt:false}; }
       return {receipt:Boolean(lookup.get(result.uid)?.delivered)};
-    } catch (error) { return error.status === 409 ? conflict : unavailable; }
+    } catch (error) { return kind === 'move' && error.status === 409 ? conflict : unavailable; }
     finally { moving.delete(row.uid); }
   }
   function entries() {

@@ -14,7 +14,7 @@ export function smtpSettings(env) {
   const admins = [...new Set(env.ADMIN_EMAILS.toLowerCase().split(',').map(s => s.trim()))];
   const test = env.TEST_EMAIL?.trim().toLowerCase();
   const to = env.ANGEL_EMAIL.trim().toLowerCase();
-  if (!admins.includes(to) || (test && !admins.includes(test)) ||
+  if (admins.length > 2 || !admins.includes(to) || (test && !admins.includes(test)) ||
       admins.some(email => !/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email))) {
     throw new Error('Провери списъка с администратори и получателите в .env.');
   }
@@ -48,17 +48,19 @@ export function receipt(mail, data, settings, token, event) {
   const subject = title + ' · ' + date + ' · ' + data.start;
   const rows = schedule.receiptRows(data, settings);
   const note = cancelled ? 'За нов час отвори сайта.' :
-    data.cal ? 'За промяна избери нов час в календара на Kortsalov Studio. Линкът е личен и важи до началото на часа.' :
+    data.cal ? 'Премести или откажи часа си на сайта на Kortsalov Studio. Линковете са лични и важат до началото на часа.' :
     'Ангел ще се свърже с теб за потвърждение. Линкът е личен и важи до началото на часа.';
   const href = cancelled ? mail.site + '/#booking' : link;
-  const action = cancelled ? 'Запази нов час' : 'Промени часа';
-  const text = [title, '', ...rows, '', note, action, href].join('\n');
+  const action = cancelled ? 'Запази нов час' : data.cal ? 'Пренасрочване' : 'Промени часа';
+  const cancel = data.cal && !cancelled ? mail.site + '/#cancel=' + token : '';
+  const text = [title, '', ...rows, '', note, ...(cancel ? ['Отказ',cancel] : []), action, href].join('\n');
   const html = `<div lang="bg" style="background:#f6f7fa;color:#172339;padding:28px 20px;font:16px/1.6 Arial,sans-serif;max-width:510px;margin:auto;border-radius:20px;overflow-wrap:anywhere">
     <b style="letter-spacing:2px;color:#2b50bd">АК · Kortsalov Studio</b>
     <h1 style="font:normal 30px Georgia,serif">${escape(title)}</h1>
     <div style="background:#e8eefb;padding:16px;border-radius:12px">${rows.map(escape).join('<br>')}</div>
     <p>${escape(note)}</p>
     <a href="${escape(href)}" style="display:inline-block;background:#3058cc;color:white;text-decoration:none;padding:14px 24px;border-radius:40px;font-weight:bold">${action} →</a>
+    ${cancel ? `<a href="${escape(cancel)}" style="display:inline-block;padding:14px 20px;color:#90333b;font-weight:bold">Отказ</a>` : ''}
     </div>`;
   return { subject, text, html };
 }

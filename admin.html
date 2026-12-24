@@ -41,17 +41,6 @@
     </header>
     <main>
       <p id="admin-status" role="status">Зареждане на графика…</p>
-      <section id="sign-in" hidden>
-        <p class="eyebrow">Kortsalov Studio</p>
-        <h1>Вход в панела</h1>
-        <p id="login-hint"></p>
-        <form class="fields" id="login" method="post">
-          <label class="full">Администраторски имейл<input type="email" name="email" autocomplete="email" required></label>
-          <label class="full" id="code-label" hidden>Еднократен код<input inputmode="numeric" name="code" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" disabled></label>
-          <button class="btn primary full" type="submit">Изпрати код</button>
-          <button type="button" class="text-btn full" id="new-code" hidden>Поискай друг код</button>
-        </form>
-      </section>
       <div id="dashboard" hidden>
         <div class="admin-title">
           <div class="panel-name"><p id="panel-label">Управление</p><h1 id="page-title">Календар</h1></div>

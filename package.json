@@ -12,6 +12,7 @@
     "check": "node --disable-warning=ExperimentalWarning scripts/check.js",
     "readiness": "node scripts/readiness.js",
     "preview": "node scripts/preview.js",
+    "preview:change": "node scripts/preview-change.js",
     "demo": "node scripts/bundle.js"
   },
   "dependencies": {

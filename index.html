@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="bg">
+<html lang="bg" data-button-motion>
 <head>
   <meta charset="utf-8">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f7fa">
+  <meta name="theme-color" content="#f8f7f3" data-dark="#0d0e0e">
   <title>Kortsalov Studio — Мъжко подстригване при Ангел Корцалов</title>
   <meta name="description" content="Запази час за мъжко подстригване при Ангел Корцалов в Kortsalov Studio. Виж свободните часове и изпрати заявка за резервация.">
   <meta property="og:site_name" content="Kortsalov Studio">
@@ -41,6 +41,7 @@
   </svg>
   <a class="skip" href="#booking">Към резервациите</a>
   <header id="home">
+    <div class="nav-dock">
     <div class="wrap topbar">
       <a href="#home" class="brand" aria-label="АК · Kortsalov Studio, начало"><img src="assets/ak.svg" alt="АК" width="73" height="47"><span class="wordmark">Kortsalov <small>Studio</small></span></a>
       <nav aria-label="Основна навигация" id="nav">
@@ -59,20 +60,33 @@
       </div>
       <button class="menu" aria-label="Меню" aria-controls="nav" aria-expanded="false"><span></span><span></span></button>
     </div>
+    </div>
   </header>
   <main>
     <section class="wrap hero" aria-labelledby="name">
       <div class="intro">
+        <p class="studio-byline">Мъжко подстригване от Ангел Корцалов</p>
         <h1 id="name" lang="en">Kortsalov <span>Studio</span></h1>
         <p class="lead">Класическо подстригване, плавни преливки и рисунки с машинка.</p>
         <div class="actions">
-          <a class="btn primary" href="#booking">Запази час</a>
+          <a class="btn primary" href="#booking">Запази час<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
           <div class="specs"><svg class="icon"><use href="#clock"/></svg><span data-minutes>60 мин</span><strong data-price>10 €</strong></div>
         </div>
       </div>
       <div class="barber-tools" aria-hidden="true">
         <svg viewBox="0 0 640 486" fill="none" focusable="false">
           <defs>
+            <linearGradient id="silk" gradientUnits="userSpaceOnUse" x1="-50" x2="700">
+              <stop stop-color="#dfc293" stop-opacity="0"/>
+              <stop offset=".23" stop-color="#e0bf8a" stop-opacity=".55"/>
+              <stop offset=".5" stop-color="#d8c6ae" stop-opacity=".16"/>
+              <stop offset=".78" stop-color="#e2c29c" stop-opacity=".65"/>
+              <stop offset="1" stop-color="#d8b27f" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="brass" cx=".35" cy=".2" r=".8">
+              <stop stop-color="#fff5c8"/><stop offset=".28" stop-color="#d5aa6f"/>
+              <stop offset=".72" stop-color="#66452a"/><stop offset="1" stop-color="#f8d499"/>
+            </radialGradient>
             <linearGradient id="ebony" x2="0" y2="1">
               <stop stop-color="#536687"/><stop offset=".04" stop-color="#172845"/>
               <stop offset=".18" stop-color="#0b162c"/><stop offset=".29" stop-color="#233555"/>
@@ -115,6 +129,7 @@
               <path d="M-216 47Q-206 21-175 21" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
             </g>
           </defs>
+          <path class="silk" stroke="url(#silk)" stroke-width=".72"/>
           <g transform="translate(321 244) rotate(34)">
             <g class="studio-comb">
               <rect x="-246" width="278" height="72" fill="url(#fine-teeth)"/>
@@ -124,6 +139,7 @@
               <text x="-227" y="-10" font-family="Onest, sans-serif" font-size="9" letter-spacing="3.3" fill="#c6d5f1">KORTSALOV</text>
             </g>
           </g>
+          <g class="shear-motion">
           <g transform="translate(317 244) rotate(-35)" class="steel-shears">
             <g class="blade blade-back">
               <use href="#shear-half" transform="scale(1 -1)"/>
@@ -134,9 +150,10 @@
               <use href="#shear-half"/>
             </g>
             <circle r="17" fill="url(#bevel)" stroke="#46516a"/>
-            <circle r="13" fill="url(#screw)" stroke="#e1eaf7"/>
+            <circle class="pivot" r="13" fill="url(#screw)" stroke="#e1eaf7"/>
             <path d="M-6 0H6" stroke="#0f1f3a" stroke-width="3" stroke-linecap="round"/>
             <path d="M-6 1.6H6" stroke="#a7bef0"/>
+          </g>
           </g>
         </svg>
       </div>
@@ -150,7 +167,7 @@
           <span id="change-old"></span>
           <button type="button" id="stop-change" class="text-btn">Откажи промяната</button>
         </div>
-      <p class="cal-info hint" hidden>Мъжко подстригване · Българско време · <span data-price></span>/час</p>
+      <p class="cal-info hint" hidden>Мъжко подстригване · Българско време · <span data-price></span></p>
       <p class="hint internal-info">Мъжко подстригване · <span data-minutes></span> · <span data-price></span> · <span data-address></span></p>
       <div class="picker">
         <div class="month">
@@ -175,6 +192,13 @@
       <p class="hint" id="demo-schedule" hidden><button type="button" class="text-btn" id="reset-demo" hidden>Нулирай локалния график</button><span>Часовете са в българско време.</span></p>
     </dialog>
     <noscript>Включи JavaScript, за да запазиш час.</noscript>
+    <section class="wrap portfolio" aria-labelledby="portfolio-title" hidden>
+      <div class="portfolio-heading">
+        <h2 id="portfolio-title">Прически</h2>
+        <a href="gallery.html">Виж всички <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <div class="portfolio-grid"></div>
+    </section>
     <section class="wrap section reviews" id="reviews" aria-labelledby="reviews-title">
       <div class="reviews-head">
         <div><h2 id="reviews-title">Отзиви</h2>
@@ -260,7 +284,6 @@
         <button type="button" data-info="privacy">Поверителност</button>
         <button type="button" data-info="storage">Бисквитки</button>
       </div>
-      <a id="manage" href="admin.html">Управление</a>
       <a href="#home">Нагоре</a>
     </div>
   </footer>
@@ -335,7 +358,7 @@
       </section>
       <section id="storage">
         <h3>Вход в управлението</h3>
-        <p>След успешен вход на администратор сървърът задава сесийна бисквитка <code>ak_admin</code> за достъп до управлението. Тя важи до 8 часа и се изчиства при изход. Клиентите не се нуждаят от профил.</p>
+        <p>След потвърждение по имейл сървърът задава бисквитка <code>ak_admin</code> за достъп до управлението. Тя важи до 8 часа или до 30 дни при избор на запомнен браузър и се изчиства при изход. Клиентите не се нуждаят от профил.</p>
         <h3>Външни връзки</h3>
         <p>Сайтът не използва рекламни или аналитични бисквитки. Instagram и TikTok са обикновени връзки. Когато ги отвориш, важат правилата на съответната платформа.</p>
         <h3>На това устройство</h3>
@@ -348,6 +371,14 @@
       </section>
     </div>
   </dialog>
+  <dialog id="device-choice" aria-labelledby="device-title">
+    <button class="circle close" type="button" aria-label="Затвори"><svg class="icon"><use href="#cross"/></svg></button>
+    <p class="eyebrow">Kortsalov Studio</p>
+    <h2 id="device-title"></h2>
+    <p id="device-copy"></p>
+    <button type="button" class="btn primary"></button>
+    <button type="button" class="btn dark"></button>
+  </dialog>
   <dialog id="result" aria-labelledby="result-title">
     <button class="circle close" type="button" aria-label="Затвори"><svg class="icon"><use href="#cross"/></svg></button>
     <p class="eyebrow" id="result-type"></p>
@@ -356,6 +387,15 @@
     <pre id="preview"></pre>
     <button class="btn primary" type="button" id="demo-move" hidden>Промени часа</button>
     <button class="btn dark close" type="button">Готово <svg class="icon"><use href="#check"/></svg></button>
+  </dialog>
+  <dialog id="cancel-visit" aria-labelledby="cancel-title">
+    <button class="circle close" type="button" aria-label="Затвори"><svg class="icon"><use href="#cross"/></svg></button>
+    <p class="eyebrow">Kortsalov Studio</p>
+    <h2 id="cancel-title">Да отменим ли часа?</h2>
+    <div class="summary"><strong id="cancel-slot"></strong><span>След потвърждение часът ще бъде свободен за други клиенти.</span></div>
+    <p class="error" role="alert"></p>
+    <button id="confirm-cancel" type="button" class="btn primary">Да, отмени часа</button>
+    <button class="btn dark close" type="button">Запази резервацията</button>
   </dialog>
   <dialog id="move" aria-labelledby="move-title">
     <button class="circle close" type="button" aria-label="Затвори"><svg class="icon"><use href="#cross"/></svg></button>

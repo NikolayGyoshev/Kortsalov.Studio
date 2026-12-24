@@ -14,7 +14,7 @@ async function startTest() {
   }
   console.log('Проба на сайта с Gmail · ' + env.TEST_EMAIL);
   console.log('Заявките и разписките ще идват само на тестовия адрес.');
-  console.log('Кодовете за вход се изпращат само до съответния администратор.');
+  console.log('Линковете за вход се изпращат само до съответния администратор.');
   console.log('Създай парола за приложение в https://myaccount.google.com/apppasswords');
   console.log('Въведи я тук и натисни Enter. Текстът е скрит. Не използвай основната си парола.');
   if (!process.stdin.isTTY) return;

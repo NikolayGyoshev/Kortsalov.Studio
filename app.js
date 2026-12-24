@@ -2,6 +2,58 @@
   'use strict';
   const $ = selector => document.querySelector(selector);
   const all = selector => document.querySelectorAll(selector);
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const tools = $('.barber-tools');
+  const silk = tools.querySelector('.silk');
+  // Keep the same Bézier segments in every pose so the browser can interpolate them.
+  function strands(bend) {
+    let path = '';
+    for (let i = 0; i < 32; i++) {
+      const t = i / 31;
+      const sweep = bend * Math.sin(t * Math.PI);
+      path += `M-50 ${320 + 104*t + bend}
+        C135 ${-35 + 270*t + sweep}, 216 ${510 - 360*t - bend}, 390 ${232 + 58*t + sweep}
+        S550 ${20 + 315*t + bend}, 700 ${84 + 50*t - bend}`;
+    }
+    return path;
+  }
+  silk.setAttribute('d', strands(0));
+  for (const [name,bend] of [['from',-65],['to',65]]) {
+    silk.style.setProperty('--'+name, 'path("' + strands(bend).replace(/\s+/g,' ') + '")');
+  }
+  new IntersectionObserver(([entry]) => {
+    tools.classList.toggle('offscreen', !entry.isIntersecting);
+  }).observe(tools);
+
+  if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    const hero = $('.hero');
+    hero.addEventListener('pointermove', event => {
+      if (reducedMotion.matches) return;
+      const rect = hero.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width - .5;
+      const y = (event.clientY - rect.top) / rect.height - .5;
+      tools.style.setProperty('--tilt', `rotateX(${-y * 12}deg) rotateY(${x * 16}deg)`);
+    });
+    hero.addEventListener('pointerleave', () => tools.style.removeProperty('--tilt'));
+  }
+  function animatePress(event) {
+    if (reducedMotion.matches || event.button !== 0 || (event.type === 'pointerdown' && !event.isPrimary)) return;
+    const control = event.target.closest('button:enabled, a[href], [role="button"]');
+    if (!control || control.matches('[aria-disabled="true"]')) return;
+    const previous = control.getAnimations().find(animation => animation.id === 'button-press');
+    const start = previous ? getComputedStyle(control).scale : '1';
+    previous?.cancel();
+    control.animate([
+      { scale: start, easing: 'ease-out' },
+      { scale: control.offsetWidth < 90 ? '0.93' : '0.97', offset: 0.3, easing: 'cubic-bezier(.2,.8,.25,1)' },
+      { scale: '1' }
+    ], { id: 'button-press', duration: 300 });
+  }
+  if (document.documentElement.hasAttribute('data-button-motion')) {
+    document.addEventListener('pointerdown', animatePress, true);
+    // Keyboard and assistive technology clicks have no preceding pointer press.
+    document.addEventListener('click', event => { if (!event.detail) animatePress(event); }, true);
+  }
   const schedule = globalThis.StudioSchedule;
   const config = globalThis.STUDIO;
   const cal = globalThis.calCalendar;
@@ -11,7 +63,7 @@
   for (const el of all('.internal-info')) el.hidden = Boolean(config.calEvent);
   if (config.calSync) {
     $('#cal-copy').textContent = 'След потвърждение сайтът съхранява часа и данните за контакт за управление на резервацията и изпращане на личен линк. Записите се изчистват до два дни след часа.';
-    $('#cal-instructions').textContent = 'За промяна натисни „Промени часа“ в последната разписка от Kortsalov Studio. За отказ използвай съобщението от Cal.com.';
+    $('#cal-instructions').textContent = 'Избери „Пренасрочване“ или „Отказ“ в последния имейл от Kortsalov Studio и потвърди на сайта.';
   }
   const request = $('#request');
   const contact = $('#contact-form');
@@ -83,6 +135,20 @@
     $('#phone').parentElement.hidden = !settings.phone;
   }
   displaySettings();
+  const portfolio = $('.portfolio');
+  const galleryUrl = portfolio.querySelector('a').href;
+  for (const [index, photo] of config.photos.slice(0, 4).entries()) {
+    const link = document.createElement('a');
+    link.href = galleryUrl + '#photo-' + (index + 1);
+    const img = new Image();
+    img.loading = 'lazy';
+    img.src = photo.src;
+    img.alt = photo.alt;
+    img.style.objectPosition = '50% ' + (photo.position || '50%');
+    link.append(img);
+    $('.portfolio-grid').append(link);
+  }
+  portfolio.hidden = !config.photos.length;
   for (const src of config.aboutPhotos ?? []) {
     const img = new Image();
     img.src = src;
@@ -93,10 +159,7 @@
   }
   all('[data-minutes]').forEach(el => { el.textContent = config.minutes + ' мин'; });
   all('[data-price]').forEach(el => { el.textContent = config.price + ' €'; });
-  if (config.calEvent) {
-    $('.hero .specs [data-price]').textContent = config.price + ' €/час';
-    $('.hero .specs [data-minutes]').hidden = true;
-  }
+  if (config.calEvent) $('.hero .specs [data-minutes]').hidden = true;
   $('#image-privacy').hidden = !config.photos.length && !config.aboutPhotos?.length;
 
   function setupReel(row, viewer, reduced) {
@@ -226,13 +289,19 @@
       $('.menu').focus();
     }
   });
+  const navSections = [...all('#nav a[href^="#"]')].map(link => [link, $(link.hash)]);
   function updateNav() {
-    for (const link of all('nav a')) {
-      if (link.hash === (location.hash || '#home')) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
+    const marker = Math.max(90, innerHeight * .3);
+    const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    const current = navSections.findLast(([, section]) => section.getBoundingClientRect().top <= marker || atEnd);
+    for (const [link] of navSections) {
+      if (link === current?.[0]) {
+        if (!link.hasAttribute('aria-current')) link.setAttribute('aria-current','location');
+      } else link.removeAttribute('aria-current');
     }
   }
-  window.addEventListener('hashchange', updateNav);
+  window.addEventListener('scroll', updateNav, {passive:true});
+  window.addEventListener('resize', updateNav);
   updateNav();
   for (const dialog of all('dialog')) {
     dialog.querySelectorAll('.close').forEach(button => { button.onclick = () => dialog.close(); });
@@ -284,6 +353,7 @@
   }
   function openCalendar() {
     $('#back-details').hidden = Boolean(change);
+    $('#reservation-title').textContent = change ? 'Избери нов ден и час' : 'Избери ден и час';
     if (!picker.open) picker.showModal();
     picker.scrollTop = 0;
   }
@@ -403,7 +473,10 @@
     $('#change-info').hidden = false;
     $('#change-old').textContent = slotLabel(info.slot);
     start = undefined;
-    month = info.slot.slice(0, 7);
+    const dates = Object.keys(availability.slots);
+    const originalMonth = info.slot.slice(0, 7);
+    month = dates.some(date => date.startsWith(originalMonth)) ? originalMonth :
+      (dates[0] || availability.today).slice(0, 7);
     day = availability.slots[info.slot.slice(0, 10)] ? info.slot.slice(0, 10) : firstDay();
     status();
     renderCalendar();
@@ -422,7 +495,8 @@
       stopChange();
       $('#result-type').textContent = 'Резервация';
       $('#result-title').textContent = result.pending ? 'Промяната очаква потвърждение' : 'Часът е променен';
-      $('#result-copy').textContent = result.pending ? 'Провери имейла си за потвърждение от Cal.com.' : demo ? 'Промяната е само в този браузър.' :
+      $('#result-copy').textContent = config.calPreview ? 'Пробна промяна. Отвори отново пробния имейл, за да видиш новия час.' :
+        result.pending ? 'Провери имейла си за потвърждение от Cal.com.' : demo ? 'Промяната е само в този браузър.' :
         result.receipt === false ? 'Грешка при изпращането на разписката. Новият час е запазен.' :
         availability.testing ? 'Новата разписка е изпратена до тестовия адрес.' : 'Изпратихме нова разписка по имейл.';
       $('#preview').textContent = summary;
@@ -431,7 +505,7 @@
     } catch (error) {
       if (error.status === 409 || error.status === 410) {
         move.close();
-        if (error.status === 410) { stopChange(); picker.close(); openDetails(); booking.querySelector('.error').textContent = error.message; }
+        if (error.status === 410) return changeError(error);
         status(error.message);
       } else $('#move .error').textContent = error.message;
     } finally {
@@ -523,6 +597,7 @@
     loading = true;
     try {
       let updated = await getAvailability();
+      showManagement(updated.canManage);
       displayReviews(updated);
       if (cal && (!change || change.cal)) {
         demo = updated.demo;
@@ -532,7 +607,7 @@
         if (!picker.open) {
           settings = updated.settings;
           displaySettings();
-          if (location.hash.startsWith('#change=')) availability = updated;
+          if (/^#(change|cancel)=/.test(location.hash)) availability = updated;
           return;
         }
         if (!availability) status('Зареждане на свободните часове…');
@@ -669,22 +744,148 @@
     }
   }
   contact.onsubmit = event => { event.preventDefault(); submit(contact); };
+  function confirmCancellation(info, token) {
+    const dialog = $('#cancel-visit');
+    const confirm = $('#confirm-cancel');
+    const controls = dialog.querySelectorAll('button');
+    const message = dialog.querySelector('.error');
+    $('#cancel-slot').textContent = schedule.dayLabel(info.slot.slice(0,10)) + ' · ' + info.slot.slice(11) + ' – ' + info.end;
+    message.textContent = '';
+    dialog.oncancel = event => { if (sending) event.preventDefault(); };
+    dialog.onclose = () => { confirm.onclick = null; };
+    confirm.onclick = async () => {
+      if (sending) return;
+      sending = true;
+      controls.forEach(button => button.disabled = true);
+      message.textContent = '';
+      try {
+        const result = await api('cancel', {slot:info.slot, token});
+        if (!result.cancelled) throw new Error();
+        dialog.close();
+        $('#result-type').textContent = 'Резервация';
+        $('#result-title').textContent = 'Часът е отменен';
+        $('#result-copy').textContent = config.calPreview ? 'Отменена е само примерната резервация.' : 'Можеш да избереш нов час от календара.';
+        $('#preview').textContent = $('#cancel-slot').textContent;
+        setDemoMove(null);
+        $('#result').showModal();
+      } catch (error) {
+        if (error.status === 410) {
+          dialog.close();
+          changeError(error);
+        } else message.textContent = error.status ? error.message : 'Липсва потвърждение за отказ. Провери резервацията.';
+      } finally {
+        sending = false;
+        controls.forEach(button => button.disabled = false);
+      }
+    };
+    dialog.showModal();
+    dialog.querySelector('.btn.close').focus();
+  }
+  function changeError(error) {
+    picker.close();
+    stopChange();
+    $('#result-type').textContent = 'Промяна на резервация';
+    $('#result-title').textContent = error.status === 410 ? 'Линкът вече не е активен' : 'Не успяхме да заредим резервацията';
+    $('#result-copy').textContent = error.status === 410 ? 'Използвай последния имейл от студиото.' :
+      'Отвори линка от имейла отново след малко.';
+    $('#preview').textContent = '';
+    setDemoMove(null);
+    $('#result').showModal();
+  }
+  function showManagement(active) {
+    if (!active) return $('#manage')?.remove();
+    if ($('#manage')) return;
+    const link = document.createElement('a');
+    link.id = 'manage';
+    link.href = '/admin.html';
+    link.textContent = 'Управление';
+    $('footer .info-links').append(link);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) showManagement(false);
+  });
+  let taps = 0, lastTap = 0;
+  $('.topbar .brand').addEventListener('click', () => {
+    const now = performance.now();
+    taps = now - lastTap < 850 ? taps + 1 : 1;
+    lastTap = now;
+    if (taps < 5) return;
+    taps = 0;
+    if ($('#manage')) return location.assign('/admin.html');
+    chooseAccess();
+  });
+  function chooseAccess(token) {
+    const dialog = $('#device-choice');
+    $('#device-title').textContent = token ? 'Да запомним ли този браузър?' : 'До кого да изпратим линк?';
+    $('#device-copy').textContent = token ? 'Избери 30 дни само на лично устройство. Всеки с достъп до този браузър ще може да управлява сайта.' :
+      'Ще изпратим еднократен линк до предварително зададения имейл.';
+    const first = dialog.querySelector('.primary');
+    const second = dialog.querySelector('.dark');
+    first.textContent = token ? 'Запомни за 30 дни' : 'Собственик';
+    second.textContent = token ? 'Само за 8 часа' : 'Ангел';
+    first.onclick = () => dialog.close('first');
+    second.onclick = () => dialog.close('second');
+    dialog.returnValue = '';
+    dialog.onclose = () => {
+      dialog.onclose = null;
+      if (dialog.returnValue) privateAccess(token, dialog.returnValue === 'first');
+    };
+    dialog.showModal();
+  }
+  async function privateAccess(token, first) {
+    let title, message;
+    try {
+      if (demo || location.protocol === 'file:') throw new Error('В демо режим пощата е изключена.');
+      if (token) {
+        await api('verify', {token, remember:first});
+        return location.replace('/admin.html');
+      }
+      await api('login', {account:first ? 'owner' : 'angel'});
+      title = 'Провери пощата си';
+      message = 'Отвори последния линк от писмото в този браузър. Линкът важи 10 минути. През това време не изпращаме второ писмо.';
+    } catch (error) {
+      title = 'Входът не е завършен';
+      message = error.status === 401 ? 'Линкът е изтекъл или вече е използван. Поискай нов от логото.' : error.message;
+    }
+    $('#result-type').textContent = 'Kortsalov Studio';
+    $('#result-title').textContent = title;
+    $('#result-copy').textContent = message;
+    $('#preview').textContent = '';
+    setDemoMove(null);
+    $('#result').showModal();
+  }
   async function checkLink() {
+    if (location.hash.startsWith('#entry=')) {
+      const token = location.hash.slice(7);
+      history.replaceState(null, '', location.pathname + location.search);
+      if (/^[a-f0-9]{64}$/.test(token)) chooseAccess(token);
+      return;
+    }
     if (location.hash === '#booking') {
       history.replaceState(null, '', location.pathname + location.search);
 
       openDetails();
       return;
     }
-    if (!location.hash.startsWith('#change=') || !availability) return;
+    const cancel = location.hash.startsWith('#cancel=');
+    if (!cancel && !location.hash.startsWith('#change=')) return;
     const linkToken = location.hash.slice(8);
     history.replaceState(null, '', location.pathname + location.search);
     stopChange();
     try {
+      if (!availability) {
+        availability = await getAvailability();
+        settings = availability.settings;
+        demo = availability.demo;
+      }
       const info = await api('inspect', { token: linkToken });
+      if (cancel) {
+        if (!info.cal) throw new Error();
+        return confirmCancellation(info, linkToken);
+      }
       if (info.cal) availability = { ...availability, ...await cal.load() };
       beginChange({ ...info, token: linkToken });
-    } catch (error) { openDetails(); booking.querySelector('.error').textContent = error.message; }
+    } catch (error) { changeError(error); }
   }
   window.addEventListener('hashchange', checkLink);
   refresh().then(checkLink);

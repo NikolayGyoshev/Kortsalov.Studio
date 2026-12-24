@@ -126,7 +126,7 @@ globalThis.StudioSchedule = (() => {
     return [
       'Мъжко подстригване при Ангел Корцалов · Kortsalov Studio',
       dayLabel(data.date), (data.cal ? data.start + ' – ' + data.end : range(data.start)) + ' ч. (българско време)',
-      addressOf(settings), data.cal ? data.duration + ' минути · ' + price + ' €/час' : minutes + ' минути · ' + price + ' €',
+      addressOf(settings), (data.cal ? data.duration : minutes) + ' минути · ' + price + ' €',
       ...(settings.phone ? ['Телефон на салона: ' + settings.phone] : []),
       '', 'Клиент: ' + data.name, 'Телефон: ' + data.phone, 'Имейл: ' + data.email
     ];

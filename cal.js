@@ -5,7 +5,7 @@ globalThis.calCalendar = (() => {
   const event = globalThis.STUDIO.calEvent;
   if (!event) return null;
   const [, username, eventTypeSlug] = new URL(event).pathname.split('/');
-  const endpoint = 'https://api.cal.com/v2/';
+  const endpoint = STUDIO.calPreview ? '/preview/' : 'https://api.cal.com/v2/';
   async function load() {
     const now = new Date();
     const today = schedule.localNow(now).slice(0, 10);

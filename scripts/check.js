@@ -6,17 +6,19 @@ import { studioServer } from '../server.js';
 
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const outbox = [];
+const mail = {
+  transport: { sendMail: async message => outbox.push(message) },
+  from:'studio@example.org', to:'angel@example.org', admins:['angel@example.org'], localhost:true
+};
 const server = studioServer({
   calEvent: '',
   localPreview: true,
   filename: ':memory:',
-  mail: {
-    transport: { sendMail: async message => outbox.push(message) },
-    from: 'studio@example.org', to: 'angel@example.org', admins: ['angel@example.org'], localhost: true
-  }
+  mail
 });
 server.listen(0, '127.0.0.1');
 await once(server, 'listening');
+mail.site = 'http://127.0.0.1:' + server.address().port;
 try {
   for (const demo of [true, false]) {
     const url = demo ? pathToFileURL('Angel-demo.html').href : 'http://127.0.0.1:' + server.address().port;
@@ -67,8 +69,13 @@ try {
     assert.ok(await page.isVisible('#privacy'));
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('.barber-tools .blade').count(), 2);
-    assert.equal(await page.locator('.photos').count(),0);
-    await page.click('nav a[href*="gallery"]');
+    const preview = page.locator('.portfolio-grid a');
+    assert.equal(await preview.count(),4);
+    const selected = await preview.nth(2).locator('img').getAttribute('alt');
+    await preview.nth(2).click();
+    await page.waitForSelector('#lightbox[open]');
+    assert.equal(await page.textContent('#photo-caption'),selected);
+    await page.click('#lightbox .close');
     await page.waitForSelector('#gallery');
     const photos = page.locator('.photos button');
     const count = await photos.count();
@@ -133,14 +140,18 @@ try {
     assert.match(await page.textContent('#result-title'), /променен/);
     await page.click('#result .btn.close');
     assert.equal(outbox.length, demo ? 0 : 4);
-    await page.click('#manage');
-    if (!demo) {
-      await page.fill('#login [name=email]', 'angel@example.org');
-      await page.click('#login [type=submit]');
-      await page.waitForSelector('#code-label');
-      await page.fill('#login [name=code]', outbox.at(-1).text.match(/\d{8}/)[0]);
-      await page.click('#login [type=submit]');
+    assert.equal(await page.locator('#manage, a[href*="admin"]').count(),0);
+    if (demo) await page.goto(url+'?admin');
+    else {
+      assert.equal((await page.request.get(url+'/admin.html')).status(),404);
+      await page.goto(url);
+      await page.locator('.topbar .brand').click({clickCount:5});
+      await page.click('#device-choice .dark');
+      await page.waitForSelector('#result[open]');
+      await page.goto(outbox.at(-1).text.split('\n').at(-1));
+      await page.click('#device-choice .primary');
     }
+    assert.equal(await page.locator('#login').count(),0);
     await page.waitForSelector('#planner');
     assert.match(await page.title(), /Kortsalov Studio/);
     assert.ok(page.url().endsWith(demo ? '?admin' : '/admin.html'));
@@ -252,7 +263,7 @@ try {
     await page.fill('#work-form [name=address]', 'Друго място');
     await page.click('#back-home');
     await page.click('#discard');
-    await page.waitForSelector('#manage');
+    await page.waitForSelector('#home');
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.click('#theme');
     await page.reload();
@@ -263,7 +274,8 @@ try {
     assert.equal(await page.textContent('#review-list figcaption'),'Тест');
     assert.equal(await page.textContent('#review-list span'),'★★★★☆');
     assert.equal(await page.locator('#review-list b').count(),0);
-    await page.click('#manage');
+    if (demo) await page.goto(url+'?admin');
+    else await page.click('#manage');
     await page.click('#show-hours');
     const bulk = page.locator('#all-hours select');
     await bulk.first().selectOption('9.25');
@@ -299,6 +311,10 @@ try {
     });
     await page.goto('http://127.0.0.1:' + publicServer.address().port);
     assert.equal(await page.locator('.hero img').count(), 0);
+    assert.equal(await page.isVisible('.portfolio'), false);
+    assert.equal(await page.locator('.portfolio-grid img').count(), 0);
+    assert.equal(await page.innerText('.hero .specs'), '10 €');
+    assert.ok((await page.textContent('#booking .cal-info')).endsWith('10 €'));
     await page.click('#theme');
     assert.equal(await page.locator('a[href="#booking"]').count(), 4);
     await page.click('footer [data-info=privacy]');

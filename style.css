@@ -25,6 +25,15 @@
   font-family:Lora; font-style:italic; font-weight:400 700; font-display:swap;
   src:url(assets/fonts/lora-latin-italic.woff2) format("woff2");
 }
+@font-face {
+  font-family:Prata; font-weight:400; font-display:swap;
+  src:url(assets/fonts/prata-cyrillic.woff2) format("woff2");
+  unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+}
+@font-face {
+  font-family:Prata; font-weight:400; font-display:swap;
+  src:url(assets/fonts/prata-latin.woff2) format("woff2");
+}
 :root {
   --brand: #3058cc;
   --surface: #fff;
@@ -295,6 +304,9 @@ input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 
 footer .wrap { border-top: 1px solid var(--rule); display: flex; align-items: center; justify-content: space-between; padding-block: 27px; font-size: 14px }
 footer a { display: inline-flex; gap: 9px; align-items: center }
 .info-links { display: flex; flex-wrap: wrap; gap: 10px 24px }
+#device-choice .btn { width:100%; margin-top:12px }
+#device-copy { margin-block:16px; line-height:1.55 }
+.topbar .brand { touch-action:manipulation; user-select:none }
 .info-links button:hover, .policy-link, #information a { text-decoration: underline; text-underline-offset: 3px }
 .policy-link { font-weight: 700 }
 #information { padding: 0; width: min(94%, 680px); background: var(--surface); overflow: hidden }
@@ -482,8 +494,6 @@ pre { font-family: inherit; white-space: pre-wrap; overflow-wrap: anywhere }
 .testing { color: var(--link); margin-top: 10px }
 
 /* Управление */
-#manage { text-decoration: underline; text-underline-offset: 4px }
-#manage:hover { color: #acbffe }
 #change-info { border-left: 3px solid var(--accent); margin: 20px 0 }
 #demo-move { margin: 12px 8px 0 0 }
 @media (max-width: 960px) {
@@ -505,7 +515,6 @@ pre { font-family: inherit; white-space: pre-wrap; overflow-wrap: anywhere }
   .top-tools .top-cta { padding: 0 15px }
   #theme .icon { width: 18px; height: 18px }
   footer .wrap { flex-wrap: wrap; row-gap: 16px }
-  #manage { order: 1; width: 100%; text-align: left; font-size: 14px }
 }
 @media (max-width: 530px) {
   #demo-move { padding-inline: 14px }
@@ -678,6 +687,8 @@ body:has(.hero), #home:has(.topbar) { background:var(--paper) }
 .hero .specs strong { gap:0; margin-left:4px }
 .hero .specs strong::before { content:"·"; margin-right:12px; color:var(--muted); border:0 }
 .hero .specs [data-minutes][hidden] + strong::before { display:none }
+.hero .specs:has([data-minutes][hidden]) .icon, .studio-byline, .hero .primary .icon { display:none }
+.hero .specs:has([data-minutes][hidden]) { border-left:1px solid var(--rule); padding-left:clamp(16px,2vw,32px) }
 .hero .art {
   display:grid; grid-template-columns:minmax(0,1fr) 9%; gap:20px 6%; width:100%;
   margin:0; padding:0; align-items:center;
@@ -740,7 +751,7 @@ footer .wrap { border:0 }
 #nav { gap:clamp(20px,2.4vw,36px) }
 #nav a { white-space:nowrap }
 .gallery .photos button { min-width:0; outline-offset:-4px }
-.gallery .photos img { position:absolute; inset:0; pointer-events:none }
+.gallery .photos img { pointer-events:none }
 .gallery .photos button:focus-visible { outline:4px solid var(--accent) }
 
 .about {
@@ -848,18 +859,38 @@ footer .wrap { border:0 }
 .blade { transform:rotate(var(--open)); transform-origin:0 0; transform-box:view-box }
 .blade-front { --open:-9deg; --closed:-1deg }
 .blade-back { --open:9deg; --closed:1deg }
-[data-theme=dark] .studio-comb { filter:brightness(1.7) drop-shadow(0 0 1px #acc7ff) drop-shadow(1px 9px 7px #03081390) }
+[data-theme=dark] .studio-comb { filter:grayscale(1) brightness(1.65) sepia(.24) drop-shadow(0 1px .7px #f4dfbc99) drop-shadow(2px 12px 9px #0009) }
+[data-theme=dark] .blade { filter:grayscale(.95) sepia(.15) }
+[data-theme=dark] .steel-shears { filter:drop-shadow(0 12px 10px #0009) }
+[data-theme=dark] .pivot { fill:url(#brass) }
+[data-theme=light] #silk stop { stop-color:#947346 }
+[data-theme=light] .studio-comb { filter:grayscale(.88) sepia(.12) drop-shadow(1px 9px 7px #30271438) }
+[data-theme=light] .blade { filter:grayscale(.84) sepia(.1) contrast(1.12) }
+[data-theme=light] .pivot { fill:url(#brass) }
+.shear-motion { transform-origin:317px 244px }
 @media(max-width:750px){
   .barber-tools { width:min(93%,380px); margin:auto }
 }
 @keyframes trim {
-  0%,32%,66%,100% { transform:rotate(var(--open)) }
-  49% { transform:rotate(var(--closed)) }
+  0%,17%,38%,58%,100% { transform:rotate(var(--open)) }
+  26%,46% { transform:rotate(var(--closed)) }
 }
-@keyframes comb-drift { 50% { transform:translate(3px,-28px) } }
+@keyframes comb-drift {
+  0%,100% { transform:translate(-8px,-25px) rotate(-3deg) }
+  50% { transform:translate(14px,-14px) rotate(3deg) }
+}
+@keyframes shear-drift {
+  0%,100% { transform:translate(-10px,9px) rotate(-4deg) }
+  48% { transform:translate(13px,-10px) rotate(4deg) }
+}
+@keyframes strand-flow { from { d:var(--from) } to { d:var(--to) } }
 @media(prefers-reduced-motion:no-preference) {
-  .blade { animation:trim 6.8s ease-in-out infinite }
-  .studio-comb { animation:comb-drift 6.8s ease-in-out infinite }
+  .blade { animation:trim 5.2s cubic-bezier(.45,.05,.35,1) infinite }
+  .shear-motion { animation:shear-drift 5.2s ease-in-out infinite }
+  .studio-comb { animation:comb-drift 7s ease-in-out infinite }
+  .silk { animation:strand-flow 6.2s ease-in-out infinite alternate }
+  .hero .barber-tools svg { transform:perspective(950px) var(--tilt,rotateX(0deg) rotateY(0deg)); transition:transform .65s ease-out }
+  .hero .barber-tools.offscreen *, body:has(dialog[open]) .hero .barber-tools * { animation-play-state:paused }
 }
 
 /* Reviews */
@@ -915,23 +946,378 @@ footer .wrap { border:0 }
   #nav.open a:hover,#nav.open a[aria-current] { background:var(--soft) }
 }
 
-/* Studio action buttons */
-body :is(#home,main,footer,dialog,#admin) .btn { border-radius:999px }
+/* Studio palette and controls */
+:root {
+  --paper:#f8f7f3; --surface:#fffefa; --soft:#eeede7; --rule:#d8d6cf;
+  --ink:#111210; --muted:#40413d; --field-edge:#95958d;
+  --accent:#715c3c; --link:#624c2c; --brand:var(--ink);
+  --action-hover:#3c4039; --shadow:0 12px 42px #241f1512;
+  --glow:transparent;
+}
+:root[data-theme=dark] {
+  --paper:#151514; --surface:#1d1d1b; --soft:#282825; --rule:#393936;
+  --ink:#f4f1e9; --muted:#b9b8b1; --field-edge:#797974;
+  --accent:#d9bd94; --link:#e2c9a7; --action-hover:#dfdacf;
+  --shadow:0 18px 56px #0004;
+}
+::selection { color:var(--paper); background:var(--ink) }
+:focus-visible { outline:2px solid var(--accent); outline-offset:4px }
+body:not(:has(#admin)) { background:var(--paper) }
+body :is(main,header,dialog,footer) .btn {
+  font-size:15px; font-weight:550; min-height:48px;
+  padding-inline:23px; letter-spacing:0;
+  transition:background-color .2s, color .2s, border-color .2s;
+}
+body :is(#home,.hero,.about,dialog,#contact-form) .btn { border-radius:3px }
+body :is(.primary,.dark,#proceed:enabled,#contact-form .btn) {
+  color:var(--paper); background:var(--ink); border:1px solid transparent;
+}
+body :is(.primary,.dark,#proceed,#contact-form .btn):enabled:hover,
+body a.primary:hover { color:var(--paper); background:var(--action-hover) }
+body :is(#home .top-cta,#write-review,#cancel-visit .btn.close) {
+  color:var(--ink); border:1px solid var(--field-edge); background:transparent;
+}
+body :is(#home .top-cta,#write-review,#cancel-visit .btn.close):hover {
+  color:var(--paper); background:var(--ink); border-color:var(--ink);
+}
+body :is(.btn,#proceed):disabled { color:var(--muted); background:var(--soft); border-color:transparent }
+body .btn:active { scale:.98 }
+[data-button-motion] body .btn:active { scale:none }
+body .circle { border-color:var(--rule) }
+body .circle:enabled:hover { background:var(--soft); border-color:var(--field-edge) }
+body :is(.policy-link,.text-btn,.portfolio-link,.socials a) { font-weight:520; text-underline-offset:4px }
+
+/* Public pages share the same column edges. */
+body:has(#home) {
+  overflow-x:clip; isolation:isolate;
+  --page:min(88%,1280px);
+  --section-space:clamp(64px,7vw,106px);
+  --display:Lora,Georgia,serif;
+}
+body:has(#home) .wrap { width:var(--page) }
+#home .topbar { height:var(--bar-height); border-bottom:1px solid var(--rule) }
+#home .brand { gap:12px }
+#home .brand img { width:48px; filter:grayscale(1) }
+[data-theme=dark] #home .brand img { filter:grayscale(1) invert(1) }
+#home .wordmark { font-size:18px; font-weight:450; gap:4px; padding:0; border:none }
+#home .wordmark small { font-size:9px; font-weight:550; letter-spacing:.34em }
+#home .top-cta { min-height:41px; padding-inline:20px; font-size:14px }
+#nav a { font-size:14px; font-weight:460; color:var(--muted) }
+#nav a:hover,#nav a[aria-current] { color:var(--ink) }
+#nav a[aria-current] { text-decoration:underline; text-underline-offset:7px; text-decoration-thickness:1px }
+#nav.open { background:var(--surface); border-radius:3px; box-shadow:var(--shadow) }
+#nav.open a { border-radius:2px }
+#home #theme { border:0 }
+#home #theme svg { stroke-width:1.45 }
+body:has(#home) .section { padding-block:var(--section-space) }
+body:has(#home) .hero.wrap {
+  display:grid; grid-template-columns:42fr 55fr; align-items:center; gap:3%;
+  padding:clamp(55px,5.4vw,85px) 0; background:none;
+}
+.hero .intro { min-width:0 }
+.hero .studio-byline {
+  display:block; font-size:clamp(12px,1vw,15px); color:var(--muted); margin-bottom:clamp(18px,2vw,32px); letter-spacing:.04em;
+}
+.hero #name {
+  margin:0 0 .28em -.045em; font:400 clamp(58px,7.15vw,108px)/.99 var(--display);
+  letter-spacing:-.038em;
+}
+.hero #name span { display:block; margin:0; font:italic 400 1em/1.03 var(--display); letter-spacing:-.034em; color:inherit }
+.hero .intro .lead { max-width:32ch; color:var(--muted); font-size:clamp(16px,1.26vw,19px); line-height:1.6; font-weight:400 }
+.hero .intro .actions { margin-top:clamp(24px,2.7vw,40px); gap:24px; flex-wrap:wrap }
+.hero .actions .primary { gap:24px; min-height:51px; font-size:15px; padding-inline:23px }
+.hero .primary .icon { display:block; width:19px; stroke-width:1.5 }
+.hero .specs:has([data-minutes][hidden]) { padding:0; border:none }
+.hero .specs { font-weight:430; font-size:15px }
+.hero .specs strong { margin:0; font:500 19px/1.4 Onest,sans-serif; letter-spacing:-.02em }
+.hero .barber-tools { margin:0; width:100% }
+.barber-tools::before { display:none }
+[data-theme=dark] body:has(#home) { --paper:#0d0e0e }
+html:has(#home) { --bar-height:84px; scroll-padding-top:var(--bar-height) }
+header#home:has(.topbar) { height:var(--bar-height); background:transparent }
+#home .nav-dock {
+  position:fixed; inset:0 0 auto; z-index:8;
+  transition:transform .26s cubic-bezier(.2,.7,.3,1), background-color .18s;
+}
+#home.raised .nav-dock {
+  background:color-mix(in srgb,var(--paper) 94%,transparent);
+  backdrop-filter:blur(16px);
+}
+#home.scroll-away:not(:has(:focus-visible,.menu[aria-expanded=true])) .nav-dock {
+  transform:translateY(-100%);
+}
+#home:has(:focus-visible) .nav-dock { transition:none }
+@media(max-width:750px) {
+  html:has(#home) { --bar-height:70px }
+}
+[data-theme=light] .hero #name span { color:#694a29; font-weight:450 }
+[data-theme=dark] .hero #name span { color:#e7cfac }
+[data-theme=dark] .hero .studio-byline { color:#d5c6b1 }
+[data-theme=dark] .hero .actions .primary { background:#eed9b8; color:#151411 }
+[data-theme=dark] .hero .actions .primary:hover { background:#fff1dc }
+
+/* Reviews and portrait */
+body:has(#home) :is(#portfolio-title,.reviews-head h2,#about-title,#contact-title,#gallery h1) {
+  font:400 clamp(38px,4vw,60px)/1.12 var(--display); letter-spacing:-.045em; margin:0;
+}
+body:has(#home) .reviews { padding-block:clamp(40px,4.6vw,72px); border-block:1px solid var(--rule) }
+.reviews-head > div { display:flex; flex-wrap:wrap; align-items:baseline; gap:12px 34px }
+.reviews-head p { font-size:16px; font-weight:400 }
+#review-list:not(:empty) { --space:clamp(22px,3vw,46px); margin-top:40px }
+#review-list figure {
+  flex-basis:min(100%,clamp(285px,26vw,390px)); aspect-ratio:auto; min-height:202px;
+  background:none; border:none; border-radius:0; border-top:1px solid var(--rule); padding:22px 0 0;
+}
+.reviews figure span { font-size:15px; letter-spacing:3px; color:var(--accent) }
+.reviews blockquote { font:400 18px/1.55 var(--display); letter-spacing:-.01em }
+#review-list figure figcaption { padding-top:8px; border:0; font-size:14px; font-weight:480 }
+body:has(#home) .about { border:0; grid-template-columns:42fr 55fr; gap:3% }
+.about-photos { width:min(92%,460px); margin:0; --arch:0 }
+.about-photos::before,#about-title span::before { display:none }
+.about-copy { align-self:center; justify-self:start; max-width:520px }
+#about-title span,.eyebrow {
+  font:500 13px/1.5 Onest,sans-serif; letter-spacing:.025em; color:var(--muted);
+  text-transform:none; margin-bottom:18px;
+}
+#about-title em { color:inherit; font-weight:400 }
+.about-copy p { font-size:clamp(16px,1.2vw,18px); font-weight:400; line-height:1.72; margin:16px 0 0 }
+.about-copy h2 + p { margin-top:26px }
+.about-actions { gap:20px 26px }
+.portfolio-link { border-color:var(--field-edge) }
+
+/* Selected cuts on the home page */
+.portfolio { border-top:1px solid var(--rule); padding-block:clamp(40px,4.6vw,72px) }
+.portfolio-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:clamp(22px,2.5vw,36px) }
+.portfolio-heading a { display:inline-flex; align-items:center; gap:10px; min-height:44px; font-size:15px; font-weight:520 }
+.portfolio-heading .icon { width:20px }
+.portfolio-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(14px,1.65vw,26px) }
+.portfolio-grid img { display:block; width:100%; aspect-ratio:3/4; object-fit:cover; background:var(--soft) }
+.portfolio-heading a:hover { text-decoration:underline; text-underline-offset:4px }
+@media(max-width:750px) {
+  .portfolio-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+  .portfolio-heading a { font-size:13px; gap:5px }
+  .portfolio-heading .icon { width:16px }
+  body:has(#home) #portfolio-title { font-size:clamp(30px,9vw,38px) }
+}
+
+/* Gallery captions sit outside the image. */
+#gallery { border:none }
+#gallery .photos { gap:clamp(30px,3vw,48px) clamp(14px,1.65vw,26px); margin-top:40px; align-items:start }
+#gallery .photos button { display:block; aspect-ratio:auto; background:none; border-radius:0; overflow:visible; outline-offset:4px }
+#gallery .photos img { height:auto; aspect-ratio:3/4; transform:none; background:var(--soft) }
+#gallery .photos button span {
+  position:static; padding:12px 0 0; background:none; color:var(--ink);
+  font-weight:460; font-size:14px; gap:4px; line-height:1.45;
+}
+#gallery .photos button span::after { font-size:19px; color:var(--muted) }
+#gallery .photos button:hover span { text-decoration:underline; text-underline-offset:4px }
+#lightbox { border-radius:2px }
+#lightbox::backdrop { background:#0a0a09ed }
+#photo-count { font-weight:500; color:var(--muted) }
+
+/* Contact and footer */
+body:has(#home) :is(.contact,footer) {
+  background:var(--soft); color:var(--ink); --rule:color-mix(in srgb,var(--ink) 17%,transparent);
+}
+.contact .wrap.section { grid-template-columns:42fr 55fr; gap:3% }
+.contact .section-copy { padding:0 }
+.contact .section-copy > p:not(.eyebrow,.hint) { color:var(--muted); margin-top:20px; font-size:17px }
+.contact .info { gap:15px; font-weight:420 }
+.contact .info .icon { color:var(--muted); width:19px }
+.contact .hint,.contact .socials a:hover { color:var(--muted) }
+:root:not([data-theme=dark]) .contact .error { color:#9d362c }
+#contact-form { gap:24px 28px }
+#contact-form :is(input,textarea) {
+  padding:10px 0; background:transparent; border:none; border-bottom:1px solid var(--field-edge); border-radius:0;
+}
+#contact-form :is(input,textarea):focus { border-color:var(--ink); outline-offset:4px }
+body:has(#home) footer .wrap { border-top:1px solid var(--rule); padding-block:30px; color:var(--muted); font-size:13px }
+:root:not([data-theme=dark]) .signature img { filter:grayscale(1) }
+
+/* Forms, booking and confirmations */
+body dialog:not(#lightbox) { background:var(--surface); color:var(--ink); border-radius:6px; box-shadow:var(--shadow) }
+body #request .fields { row-gap:15px }
+body dialog::backdrop { background:#10100f91; backdrop-filter:blur(3px) }
+body dialog :is(h2,#info-title,#move-title,#request-title,#reservation-title,#feedback-title) {
+  font-family:Lora,Georgia,serif; font-weight:450; letter-spacing:-.035em; line-height:1.16;
+}
+dialog .eyebrow { margin-bottom:0 }
+body .fields label,body .fields .remember { font-weight:510 }
+body .fields :is(input:not([type=checkbox],[type=radio]),textarea) {
+  background:transparent; border:1px solid var(--field-edge); border-radius:3px; font-weight:400;
+}
+body .fields :is(input,textarea)::placeholder { color:var(--muted); opacity:.92 }
+body :is(.summary,pre,#booking #change-info,.info-mode) { border-radius:3px; background:var(--soft) }
+body #booking .picker { border-radius:4px; background:var(--surface); box-shadow:none }
+body #booking .availability { background:var(--surface) }
+#booking :is(h3,.days button,.times button) { font-weight:550; letter-spacing:0 }
+#booking .days button:disabled { color:color-mix(in srgb,var(--muted) 67%,var(--surface)); font-weight:400 }
+#booking .times button { background:transparent; border-color:var(--field-edge); border-radius:3px }
+#booking .times button:hover { border-color:var(--ink); background:var(--soft) }
+body #booking :is(.times,.days) button[aria-pressed=true]:enabled {
+  background:var(--ink); color:var(--paper); border-color:var(--ink);
+}
+#booking .legend span:last-child::before { background:var(--field-edge) }
+#booking #summary-time { font-weight:560 }
+#feedback .stars label { font-size:30px }
+
+@media(max-width:1020px) {
+  body:has(#home) { --page:90% }
+  #nav a { font-size:13px }
+  .hero .intro .actions { gap:16px }
+  .hero .actions .primary { gap:12px; padding-inline:16px }
+  .hero .specs { gap:5px; font-size:14px }
+  .hero .specs strong { font-size:17px }
+  .reviews-head > div { flex-direction:column; gap:10px }
+  .about-copy { padding-left:6px }
+}
+@media(max-width:750px) {
+  body:has(#home) { --page:min(89%,540px); --section-space:52px }
+  #home .brand { gap:7px }
+  #home .brand img { width:40px }
+  #home .wordmark { font-size:15px }
+  #home .wordmark small { font-size:8px }
+  #home .top-cta { padding-inline:12px; font-size:13px; min-height:38px }
+  body:has(#home) .hero.wrap { grid-template-columns:100%; gap:34px; padding:40px 0 }
+  .hero #name { font-size:clamp(56px,16vw,84px); margin-bottom:22px }
+  .hero .intro .actions { gap:20px; margin-top:24px }
+  .hero .actions .primary { gap:16px; min-height:48px; padding-inline:18px }
+  .hero .intro .lead { font-size:16px }
+  .hero .barber-tools { width:100%; justify-self:center }
+  .reviews-head { gap:20px }
+  .reviews-head p { font-size:15px }
+  #review-list:not(:empty) { margin-top:28px }
+  #write-review { min-height:42px; padding-inline:17px; font-size:14px }
+  body:has(#home) .about { gap:32px }
+  .about-photos { width:min(100%,410px); margin-inline:auto }
+  .about-copy { padding:0 }
+  #about-title span { margin-bottom:12px }
+  #gallery .photos { gap:24px 12px; margin-top:28px }
+  #gallery .photos button span { padding-top:8px; font-size:13px }
+  #contact-form { gap:20px }
+  body:has(#home) footer .wrap { row-gap:18px }
+  #booking .picker { border:0; padding:0; margin-top:20px }
+  #booking #reservation-title { margin-right:34px }
+}
+@media(max-width:385px) {
+  #home .topbar { gap:7px }
+  #home .top-cta { padding-inline:9px }
+  .hero .intro .actions { gap:12px }
+  .hero .actions .primary { gap:9px; padding-inline:13px }
+  .hero .specs strong { font-size:16px }
+  .hero .intro .lead { font-size:15px }
+  .about-actions { gap:15px }
+  .about-actions .btn { padding-inline:16px }
+}
+
+/* Keep reading text distinct from secondary labels on the light background. */
+[data-theme=light] body:has(#home) {
+  --paper:#f6f5f0;
+  --ink:#101110;
+  --muted:#353631;
+  --reading-size:clamp(1.125rem,1.42vw,1.25rem);
+  --label-size:clamp(.9375rem,1.16vw,1rem);
+}
+[data-theme=light] .hero #name,
+[data-theme=light] body:has(#home) :is(#portfolio-title,.reviews-head h2,#about-title,#contact-title,#gallery h1) {
+  font-weight:500; letter-spacing:-.018em;
+}
+[data-theme=light] #nav a { font-size:1rem; font-weight:550; color:var(--ink) }
+@media(min-width:751px) and (max-width:1020px) {
+  [data-theme=light] #nav a { font-size:.9375rem }
+}
+[data-theme=light] .hero .studio-byline {
+  font-size:var(--label-size); font-weight:540; letter-spacing:.005em; text-wrap:balance;
+}
+[data-theme=light] :is(.hero .intro .lead,.reviews-head p,.about-copy p,.contact .section-copy > p:not(.hint),.contact .info) {
+  color:#191a18; font-size:var(--reading-size); font-weight:490; line-height:1.7;
+  letter-spacing:.005em; text-wrap:pretty;
+}
+[data-theme=light] .hero .intro .lead { max-width:34ch; text-wrap:balance }
+[data-theme=light] .about-copy p { margin-top:1.15em }
+[data-theme=light] body:has(#home) :is(.hint,.eyebrow,#about-title span,#picture-total,.fields label,.fields .remember,
+    #review-list figcaption,.portfolio-heading a,#gallery .photos button span,footer .wrap,.info-links) {
+  font-size:var(--label-size); font-weight:500; line-height:1.55;
+}
+[data-theme=light] :is(.info-body,.hero .actions .primary,#write-review) { font-size:1.0625rem }
+[data-theme=light] .info-body { line-height:1.7 }
+[data-theme=light] #review-list blockquote { font-size:var(--reading-size); font-weight:470; line-height:1.6; max-height:6lh }
+[data-theme=light] #review-list blockquote:has(+ button:not([hidden])) { max-height:4lh }
+[data-theme=light] #booking :is(.days button,.times button,#selected-day,#summary-time) { font-size:1rem }
+[data-theme=light] #booking :is(.week,.legend) { font-size:.875rem }
+[data-theme=light] .fields :is(input,textarea)::placeholder { color:#555651; opacity:1 }
+[data-theme=light] .hero .specs strong { font-size:1.25rem; font-weight:570 }
+@media(max-width:385px) {
+  [data-theme=light] .portfolio-heading { flex-wrap:wrap; gap:4px 8px }
+  [data-theme=light] .hero .intro .actions { row-gap:16px }
+}
+
+/* Two moving pools of light, behind all interactive content. */
+body:has(#home)::before,
+body:has(#home)::after {
+  content:""; position:fixed; z-index:-1; pointer-events:none; inset:-12%;
+}
+[data-theme=light] body:has(#home)::before {
+  background:
+    radial-gradient(ellipse 36% 48% at 77% 39%,#ccaa7736,transparent 90%),
+    radial-gradient(ellipse 32% 55% at 8% 85%,#a7bac418,transparent 85%);
+}
+[data-theme=light] body:has(#home)::after {
+  background:linear-gradient(123deg,transparent 48%,#ffffff59 60%,transparent 71%);
+}
+[data-theme=light] body:has(#home) :is(.contact,footer) { background:#6150330a }
+[data-theme=dark] body:has(#home)::before {
+  background:
+    radial-gradient(ellipse 42% 52% at 73% 39%,#93623942,transparent 90%),
+    radial-gradient(ellipse 38% 65% at 10% 85%,#435b6c33,transparent 85%);
+}
+[data-theme=dark] body:has(#home)::after {
+  background:linear-gradient(123deg,transparent 33%,#ebc28b08 42%,transparent 48%,#ecc49010 56%,transparent 65%);
+}
+[data-theme=dark] body:has(#home) :is(.contact,footer) {
+  background:#ffffff05; border-top:1px solid #ffffff12;
+}
+[data-theme=dark] body:has(#home) footer .wrap { border:0 }
+@keyframes ambient {
+  from { transform:translate3d(-8%,5%,0) scale(1.05); opacity:.72 }
+  to { transform:translate3d(7%,-6%,0) scale(1.1); opacity:1 }
+}
+@keyframes reflection {
+  from { transform:translateX(-11%) skew(-9deg) }
+  to { transform:translateX(11%) skew(9deg) }
+}
+@keyframes settle { from { opacity:var(--entry-opacity,.25); translate:0 24px } to { opacity:1; translate:0 0 } }
+[data-theme=light] { --entry-opacity:1 }
 @media(prefers-reduced-motion:no-preference) {
-  .btn {
-    position:relative; isolation:isolate; overflow:hidden;
-    transition:background-color .25s,color .25s,box-shadow .25s,transform .18s ease-out;
+  body:has(#home)::before { animation:ambient 10s ease-in-out infinite alternate }
+  body:has(#home)::after { animation:reflection 14s ease-in-out infinite alternate }
+  body:has(#home):has(dialog[open])::before,
+  body:has(#home):has(dialog[open])::after { animation-play-state:paused }
+  .hero .barber-tools { animation:studio-enter .9s ease-out backwards }
+  #nav a, .socials a, footer a { transition:color .22s ease }
+  #nav:not(.open) a::after {
+    display:block; height:1px; bottom:3px; background:currentColor;
+    transform-origin:left; transition:transform .32s cubic-bezier(.2,.7,.3,1);
   }
-  .btn::after {
-    content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
-    background:linear-gradient(112deg,transparent 33%,#fff0 39%,#ffffff45 50%,#fff0 61%,transparent 67%);
-    background-size:320% 100%; background-position:100% 0;
-  }
-  @keyframes button-light { to { background-position:0 0 } }
+  #nav:not(.open) a[aria-current] { text-decoration:none }
+  #home #theme svg { transition:rotate .45s ease }
+    #gallery .photos button,.portfolio-grid a,.portfolio-heading .icon { transition:translate .35s ease }
+  #gallery .photos button span::after { transition:rotate .35s ease }
+  .fields :is(input,textarea) { transition:background-color .2s,border-color .2s }
+  #booking .times button { transition:color .2s,background-color .2s,border-color .2s }
   @media(hover:hover) {
-    .btn:not(:disabled):hover { transform:translateY(-2px); box-shadow:0 7px 17px #11296024 }
-    .btn:not(:disabled):hover::after { animation:button-light .74s ease-in-out }
+    body:has(#home) .btn { transition:background .22s,color .22s,border-color .22s,translate .25s ease }
+    body:has(#home) .btn:hover:not(:disabled) { translate:0 -2px }
+    #home #theme:hover svg { rotate:32deg }
+    #gallery .photos button:hover,.portfolio-grid a:hover { translate:0 -5px }
+    .portfolio-heading a:hover .icon { translate:4px 0 }
+    #gallery .photos button:hover span::after { rotate:90deg }
   }
-  .btn:focus-visible::after { animation:button-light .74s ease-in-out }
-  body .btn:not(:disabled):active { transform:translateY(1px) scale(.97); box-shadow:none; transition-duration:.09s }
+  @supports (animation-timeline:view()) {
+    :is(.portfolio-heading,.portfolio-grid,.reviews-head,.about-photos,.about-copy,.contact .section-copy,#contact-form,#gallery .photos button) {
+      animation:settle linear backwards;
+      animation-timeline:view();
+      animation-range:entry 0% entry 45%;
+    }
+  }
 }

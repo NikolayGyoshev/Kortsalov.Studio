@@ -4,7 +4,6 @@
   const schedule = globalThis.StudioSchedule;
   const config = globalThis.STUDIO;
   const $ = sel => document.querySelector(sel);
-  const login = $('#login');
   const form = $('#work-form');
   const status = $('#admin-status');
   const dayForm = $('#day-form');
@@ -17,18 +16,6 @@
     status.classList.toggle('error', error);
     if (text) noticeTimer = setTimeout(() => { status.textContent = ''; }, error ? 8500 : 4500);
   };
-  function showLogin(verify = false) {
-    $('#dashboard').hidden = $('#logout').hidden = true;
-    $('#sign-in').hidden = false;
-    $('#code-label').hidden = $('#new-code').hidden = login.elements.code.disabled = !verify;
-    login.elements.email.readOnly = verify;
-    login.elements.code.value = '';
-    login.querySelector('[type=submit]').textContent = verify ? 'Вход' : 'Изпрати код';
-    $('#login-hint').textContent = verify
-      ? 'Ако адресът е разрешен, ще получиш код. Той важи 10 минути.'
-      : 'Вход с еднократен код за администратори.';
-    (verify ? login.elements.code : login.elements.email).focus();
-  }
   async function run(action, button) {
     if (saving) return;
     saving = true;
@@ -36,7 +23,7 @@
     if (button) button.disabled = true;
     try { return await action(); }
     catch (error) {
-      if (error.status === 401 && $('#sign-in').hidden) showLogin();
+      if (error.status === 401) return location.replace($('#back-home').href);
       notify(error.message, true);
     } finally { saving = false; if (button) button.disabled = false; }
   }
@@ -178,7 +165,7 @@
   // При презареждане браузърът не изчаква диалог. Пазим само редакцията на графика в този раздел.
   const draftKey = 'ak-work-draft';
   window.addEventListener('pagehide', () => {
-    if (!dirty || !$('#sign-in').hidden) return;
+    if (!dirty || $('#dashboard').hidden) return;
     const draft = form.hidden ? { date: selected, period: readRow($('#single-hours')), paused } : { week: weekValues() };
     try { sessionStorage.setItem(draftKey, JSON.stringify({ draft, settings, demo: calendar.demo })); } catch {}
   });
@@ -580,7 +567,7 @@
   }
   async function dashboard() {
     await reload();
-    $('#sign-in').hidden = true;
+
     $('#dashboard').hidden = false;
     $('#logout').hidden = calendar.demo;
     $('#panel-label').textContent = calendar.demo ? 'Управление · Демо' : 'Управление';
@@ -591,16 +578,6 @@
     selectPanel('show-calendar');
     recoverDraft();
   }
-  $('#new-code').onclick = () => { notify(''); showLogin(); };
-  login.onsubmit = event => {
-    event.preventDefault();
-    const verify = !login.elements.code.disabled;
-    run(async () => {
-      await api(verify ? 'verify' : 'login', Object.fromEntries(new FormData(login)));
-      if (verify) await dashboard();
-      else showLogin(true);
-    }, event.submitter);
-  };
   $('#logout').onclick = async () => {
     if (await canLeave()) run(async () => { await api('logout'); location.replace($('#back-home').href); });
   };
@@ -609,6 +586,6 @@
     calendar = await getAvailability();
     $('#local-date').textContent = schedule.dayLabel(calendar.today);
     if (calendar.demo || (await api('session')).active) await dashboard();
-    else showLogin();
+    else location.replace($('#back-home').href);
   });
 })();

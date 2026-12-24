@@ -59,6 +59,12 @@
     $('#photo-prev').hidden = $('#photo-next').hidden = count === 1;
     $('#photo-prev').onclick = () => showPhoto(active - 1);
     $('#photo-next').onclick = () => showPhoto(active + 1);
+    const requested = /^#photo-(\d+)$/.exec(location.hash);
+    if (requested && +requested[1] >= 1 && +requested[1] <= count) {
+      showPhoto(Number(requested[1]) - 1);
+      viewer.showModal();
+      history.replaceState(null, '', location.pathname + location.search);
+    }
     viewer.addEventListener('keydown', event => {
       if (event.key === 'ArrowLeft') showPhoto(active - 1);
       if (event.key === 'ArrowRight') showPhoto(active + 1);
