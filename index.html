@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="x-dns-prefetch-control" content="off">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fa">
+  <title>Kortsalov Studio — Мъжко подстригване при Ангел Корцалов</title>
+  <meta name="description" content="Запази час за мъжко подстригване при Ангел Корцалов в Kortsalov Studio. Виж свободните часове и изпрати заявка за резервация.">
+  <meta property="og:site_name" content="Kortsalov Studio">
+  <meta property="og:title" content="Kortsalov Studio — Ангел Корцалов">
+  <link rel="icon" href="assets/ak.svg">
+  <script src="theme.js"></script>
+  <link rel="preload" href="assets/fonts/prata-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="config.js"></script>
+  <script defer src="schedule.js"></script>
+  <script defer src="client.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="instagram" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="18" rx="5"/>
+      <circle cx="12" cy="12" r="4.25"/>
+      <circle cx="17.5" cy="6.6" r="1.2" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="tiktok" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M13 2h3.4a5.6 5.6 0 0 0 5.3 5.3v3.5a9.1 9.1 0 0 1-5.3-1.7v6.2a6.7 6.7 0 1 1-6.7-6.7c.4 0 .8 0 1.2.1v3.6a3.25 3.25 0 1 0 2.1 3.1Z"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l4 2.5"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4M16.5 3v4M3 10h18m-13.5 4H8m3.75 0h.5M16 14h.5m-9 3.5H8m3.75 0h.5"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+    <symbol id="phone" viewBox="0 0 24 24"><path d="M7 3H4a2 2 0 0 0-2 2c1 10 7 16 17 17a2 2 0 0 0 2-2v-3a2 2 0 0 0-1.6-2l-3.6-1-2.8 2a16 16 0 0 1-5-5l2-2.8-1-3.6A2 2 0 0 0 7 3Z"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="spark" viewBox="0 0 42 54"><path fill="currentColor" stroke="none" d="M21 0C23.8 19 25 23.5 42 27 25 30 23.8 35 21 54 18 35 17 30 0 27 17 23.5 18 19 21 0Z"/></symbol>
+    <symbol id="shears" viewBox="0 0 60 36">
+      <g fill="currentColor" stroke="none" fill-rule="evenodd">
+        <path d="M3 9c0-4 3-7 8-7 7 0 8 7 11 10 4 3 12 5 20 8l17 8c-7 0-25-5-33-8-9-4-11-3-15-3a8 8 0 0 1-8-8Zm3 0c0 3 2 5 6 5 3 0 5-2 5-4s-3-5-6-5-5 1-5 4Z"/>
+        <path d="M3 27c0 4 3 7 8 7 7 0 8-7 11-10 4-3 12-5 20-8l17-8c-7 0-25 5-33 8-9 4-11 3-15 3a8 8 0 0 0-8 8Zm3 0c0-3 2-5 6-5 3 0 5 2 5 4s-3 5-6 5-5-1-5-4Z"/>
+      </g>
+      <circle cx="28" cy="18" r="1.25" fill="var(--paper)" stroke="none"/>
+    </symbol>
+  </svg>
+  <a class="skip" href="#booking">Към резервациите</a>
+  <header id="home">
+    <div class="wrap topbar">
+      <a href="#home" class="brand" aria-label="АК · Kortsalov Studio, начало"><img src="assets/ak.svg" alt="АК" width="73" height="47"><span class="wordmark">Kortsalov <small>Studio</small></span></a>
+      <nav aria-label="Основна навигация" id="nav">
+        <a href="#home" aria-current="location">Начало</a>
+        <a href="#booking">Резервации</a>
+        <a href="#gallery" hidden>Галерия</a>
+        <a href="#about">За мен</a>
+        <a href="#contact">Контакти</a>
+      </nav>
+      <div class="top-tools">
+        <button class="circle" id="theme" type="button" aria-label="Тъмен режим" title="Тъмен режим">
+          <svg class="icon moon" viewBox="0 0 24 24"><path d="M21 13A9.1 9.1 0 0 1 11 3a9.1 9.1 0 1 0 10 10Z"/></svg>
+          <svg class="icon day" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+        <a class="btn top-cta" href="#booking">Запази час <svg class="icon diagonal"><use href="#arrow"/></svg></a>
+      </div>
+      <button class="menu" aria-label="Меню" aria-controls="nav" aria-expanded="false"><span></span><span></span></button>
+    </div>
+  </header>
+  <main>
+    <section class="wrap hero" aria-labelledby="name">
+      <div class="intro">
+        <p class="eyebrow"><svg class="shears" aria-hidden="true"><use href="#shears"/></svg>Ангел Корцалов · Мъжки фризьор</p>
+        <h1 id="name" lang="en">Kortsalov <span>Studio</span></h1>
+        <p class="lead">Класическо подстригване, плавни преливки и рисунки с машинка.</p>
+        <div class="actions">
+          <a class="btn primary" href="#booking">Запази час <svg class="icon"><use href="#arrow"/></svg></a>
+          <div class="specs"><svg class="icon"><use href="#clock"/></svg><span data-minutes>60 мин</span><strong data-price>10 €</strong></div>
+        </div>
+      </div>
+      <div class="art" role="region" aria-label="Прически от Ангел">
+        <div class="frame">
+          <div class="portrait" id="portrait"></div>
+          <div class="seal" aria-hidden="true">
+            <svg viewBox="0 0 120 120">
+              <defs><path id="seal-ring" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1 -88 0"/></defs>
+              <text><textPath href="#seal-ring" textLength="275">KORTSALOV STUDIO • KORTSALOV STUDIO • </textPath></text>
+            </svg>
+            <img src="assets/ak.svg" alt="">
+          </div>
+        </div>
+        <div class="slides" hidden>
+          <span class="slide-numbers"><span id="slide-index">01</span> / <span id="slide-count"></span></span>
+          <span id="slide-title"></span>
+          <button type="button" id="slide-prev" class="circle" aria-label="Предишна прическа"><svg class="icon reverse"><use href="#arrow"/></svg></button>
+          <button type="button" id="slide-next" class="circle" aria-label="Следваща прическа"><svg class="icon"><use href="#arrow"/></svg></button>
+          <button type="button" id="slide-pause" aria-label="Спри автоматичната смяна">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/></svg>
+          </button>
+        </div>
+        <div class="slide-meter" role="group" aria-label="Избор на снимка"></div>
+      </div>
+    </section>
+    <dialog id="booking" aria-labelledby="reservation-title">
+      <button class="circle close" type="button" aria-label="Затвори"><svg class="icon"><use href="#cross"/></svg></button>
+      <button id="back-details" type="button" class="text-btn"><svg class="icon reverse"><use href="#arrow"/></svg>Твоите данни</button>
+      <h2 id="reservation-title">Избери ден и час</h2>
+        <div id="change-info" class="summary" hidden>
+          <strong>Промяна на резервация</strong>
+          <span id="change-old"></span>
+          <button type="button" id="stop-change" class="text-btn">Откажи промяната</button>
+        </div>
+      <p class="hint">Мъжко подстригване · <span data-minutes></span> · <span data-price></span> · <span data-address></span></p>
+      <div class="picker">
+        <div class="month">
+          <div class="picker-head">
+            <h3 id="month-label" aria-live="polite"></h3>
+            <button type="button" class="circle" id="prev-month" aria-label="Предишен месец"><svg class="icon reverse"><use href="#next"/></svg></button>
+            <button type="button" class="circle" id="next-month" aria-label="Следващ месец"><svg class="icon"><use href="#next"/></svg></button>
+          </div>
+          <div class="week" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Нд</span></div>
+          <div class="days" role="group" aria-labelledby="month-label"></div>
+          <div class="legend"><span>Свободен ден</span><span>Недостъпен</span></div>
+        </div>
+        <div class="availability">
+          <h3>Свободни часове</h3>
+          <p id="selected-day" aria-live="polite"></p>
+          <div class="times" role="group" aria-labelledby="selected-day"></div>
+          <p class="error" id="calendar-error" role="alert"></p>
+          <strong id="summary-time" aria-live="polite"></strong>
+          <button type="button" class="btn primary" id="proceed" disabled>Изпрати заявка</button>
+        </div>
+      </div>
+      <p class="hint" id="demo-schedule" hidden><button type="button" class="text-btn" id="reset-demo" hidden>Нулирай локалния график</button><span>Часовете са в българско време.</span></p>
+    </dialog>
+    <noscript>Включи JavaScript, за да запазиш час.</noscript>
+    <section class="wrap section gallery" id="gallery" aria-labelledby="gallery-title" hidden>
+      <div class="gallery-head">
+        <h2 id="gallery-title">Прически</h2>
+        <div class="reel-tools" role="group" aria-label="Прелистване на прическите">
+          <button type="button" class="circle" id="reel-prev" aria-label="Назад"><svg class="icon reverse"><use href="#arrow"/></svg></button>
+          <button type="button" class="circle" id="reel-pause" aria-label="Спри движението"><svg class="icon" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/></svg></button>
+          <button type="button" class="circle" id="reel-next" aria-label="Напред"><svg class="icon"><use href="#arrow"/></svg></button>
+        </div>
+        <a class="btn top-cta" href="#booking">Запази час <svg class="icon diagonal"><use href="#arrow"/></svg></a>
+      </div>
+      <div class="photos" role="group" aria-label="Прически на клиенти"></div>
+      <div class="gallery-social"><span>Още прически</span></div>
+    </section>
+    <section class="wrap section about" id="about" aria-labelledby="about-title">
+      <div class="about-photos" hidden></div>
+      <div class="about-copy">
+        <h2 id="about-title">За мен</h2>
+        <p>Здравей, аз съм Ангел Корцалов.</p>
+        <p>В Kortsalov Studio правя мъжки подстригвания. Харесвам плавните преливки, чистите контури и малките детайли, които правят една прическа твоя.</p>
+        <p>Имаш снимка на прическа, която ти харесва? Покажи ми я и заедно ще решим как да я пригодим към косата ти.</p>
+        <a class="btn primary" href="#booking">Запази час <svg class="icon"><use href="#arrow"/></svg></a>
+      </div>
+    </section>
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="wrap section">
+        <div class="section-copy">
+          <h2 id="contact-title">Пиши ми</h2>
+          <p>Колебаеш се коя прическа да избереш? Опиши ми какво имаш предвид.</p>
+          <ul class="info">
+            <li><svg class="icon"><use href="#clock"/></svg><span id="hours"></span></li>
+            <li><svg class="icon"><use href="#pin"/></svg><span data-address></span></li>
+            <li hidden><svg class="icon"><use href="#phone"/></svg><a id="phone"></a></li>
+          </ul>
+          <div class="socials" role="group" aria-label="Профили на Ангел">
+            <a href="https://www.instagram.com/a_korcalov/" target="_blank" rel="noopener noreferrer" aria-label="Instagram на Ангел, @a_korcalov, отваря се в нов раздел">
+              <svg class="icon" aria-hidden="true"><use href="#instagram"/></svg>Instagram<svg class="icon diagonal" aria-hidden="true"><use href="#arrow"/></svg>
+            </a>
+            <a href="https://www.tiktok.com/@a.korcalov" target="_blank" rel="noopener noreferrer" aria-label="TikTok на Ангел, @a.korcalov, отваря се в нов раздел">
+              <svg class="icon" aria-hidden="true"><use href="#tiktok"/></svg>TikTok<svg class="icon diagonal" aria-hidden="true"><use href="#arrow"/></svg>
+            </a>
+          </div>
+        </div>
+        <form id="contact-form" class="fields" method="post">
+          <label>Име<input name="name" autocomplete="name" placeholder="Твоето име" required minlength="2" maxlength="80"></label>
+          <label>Имейл<input name="email" type="email" autocomplete="email" placeholder="ime@example.com" maxlength="120" required></label>
+          <label class="full">Съобщение<textarea name="message" rows="4" placeholder="Как мога да ти помогна?" minlength="3" maxlength="1500" required></textarea></label>
+          <p class="hint full testing" hidden>Съобщението ще отиде до тестовия адрес. Използвай само измислени данни.</p>
+          <p class="hint full">Името, имейлът и съобщението са нужни за отговор. Не споделяй чувствителни данни. <button type="button" class="policy-link" data-info="privacy">Поверителност</button></p>
+          <p class="error full" role="alert"></p>
+          <button type="submit" class="btn primary">Изпрати съобщение <svg class="icon diagonal"><use href="#arrow"/></svg></button>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <span class="signature"><img src="assets/ak.svg" width="40" height="26" alt="АК"> © <span id="year"></span> Kortsalov Studio</span>
+      <div class="info-links">
+        <button type="button" data-info="terms">Условия и доставчик</button>
+        <button type="button" data-info="privacy">Поверителност</button>
+        <button type="button" data-info="storage">Бисквитки</button>
+      </div>
+      <a id="manage" href="admin.html">Управление <svg class="icon diagonal"><use href="#arrow"/></svg></a>
+      <a href="#home">Нагоре <svg class="icon up"><use href="#arrow"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="request" aria-labelledby="request-title">
+    <button class="circle close" type="button" aria-label="Затвори"><svg class="icon"><use href="#cross"/></svg></button>
+    <p class="eyebrow">Резервация</p>
+    <h2 id="request-title">Твоите данни</h2>
+    <form class="fields" id="booking-form" method="post">
+      <label class="full">Име<input name="name" autocomplete="name" placeholder="Име и фамилия" required minlength="2" maxlength="80"></label>
+      <label>Телефон<input name="phone" type="tel" autocomplete="tel" placeholder="08…" required maxlength="25"></label>
+      <label>Имейл<input name="email" type="email" placeholder="ime@example.com" autocomplete="email" required maxlength="120"></label>
+      <label class="full">Бележка (по желание)<textarea name="message" rows="2" placeholder="Нещо за прическата?" maxlength="500"></textarea></label>
+      <label class="full remember"><input type="checkbox" id="remember">Запомни името, телефона и имейла ми на това устройство</label>
+      <p class="hint full" id="remember-status" role="status" hidden></p>
+      <div class="hint full">
+        <p class="live-notice" hidden>Ангел ще потвърди по телефона. На имейла ще получиш личен линк за промяна. Заявката е безплатна.</p>
+        <p class="testing" hidden>Тестов получател. Въведи само примерни данни.</p>
+        <button class="policy-link" type="button" data-info="terms">Условия за записване</button> ·
+        <button class="policy-link" type="button" data-info="privacy">Как използваме данните</button>
+      </div>
+      <p class="error full" role="alert"></p>
+      <button class="btn primary full" type="submit">Избери ден и час <svg class="icon"><use href="#arrow"/></svg></button>
+    </form>
+  </dialog>
+  <dialog id="information" aria-labelledby="info-title">
+    <div class="info-bar">
+      <h2 id="info-title" tabindex="-1" autofocus></h2>
+      <button class="circle close" type="button" aria-label="Затвори"><svg class="icon"><use href="#cross"/></svg></button>
+    </div>
+    <div class="info-body" tabindex="0">
+      <p class="info-mode testing" hidden>Заявките, съобщенията и разписките отиват до тестовия получател. Не въвеждай данни на клиенти.</p>
+      <section id="provider">
+        <h3>Доставчик и администратор на данните</h3>
+        <p id="provider-pending">Данните на доставчика предстои да бъдат потвърдени преди публикуване.</p>
+        <dl id="provider-details"></dl>
+      </section>
+      <section id="terms">
+        <p class="cal-info" hidden>Резервациите се правят в Cal.com. Провери продължителността и мястото на услугата в календара преди потвърждение. За промяна или отказ използвай съобщението от Cal.com.</p>
+        <div class="internal-info">
+        <h3>Услуга и цена</h3>
+        <p>Мъжко подстригване при Ангел Корцалов, около <span data-minutes></span>. Крайната цена е <strong data-price></strong> с включени приложими данъци и такси. Плащането е на място. Сайтът не приема плащания или капаро.</p>
+        <h3>Заявка за час</h3>
+        <p>Въведи данните си и избери ден и час по българско време. С „Изпрати заявка“ заявяваш час без задължение за плащане. Часът се блокира в календара. Ангел се свързва с теб за потвърждение.</p>
+        <p>При реална заявка получаваш информация за часа по имейл. Това съобщение не е документ за плащане. Уговарянето е на български език.</p>
+        <h3>Промяна, отказ или рекламация</h3>
+        <p>До началото на посещението можеш да преместиш часа от личния линк в последния имейл. Пази го в тайна. За отказ, корекция или въпрос се свържи със салона по телефон, имейл или чрез „Пиши ми“. Посочи датата и часа, за да намерим заявката.</p>
+        </div>
+        <p>Можеш да подадеш рекламация и на място. При спор можеш да се обърнеш към <a href="https://kzp.bg/" target="_blank" rel="noopener noreferrer">Комисията за защита на потребителите</a>. Законовите ти права се запазват.</p>
+      </section>
+      <section id="privacy">
+        <p class="cal-info" hidden>При избор на „Запази час“ отваряш Cal.com и въвеждаш данните за резервация там. Сайтът не получава копие в собствения си календар. <a href="https://cal.com/privacy" rel="noopener noreferrer" target="_blank">Поверителност в Cal.com</a></p>
+        <h3>Какво използваме и защо</h3>
+        <p class="internal-info">За заявка са нужни име, телефон за потвърждение, имейл за разписката, дата и час. Бележката е по избор. Не включвай здравни данни или друга чувствителна информация. Без задължителните полета не можем да обработим заявката онлайн.</p>
+        <p>За записване, промени и запитвания за конкретна услуга предприемаме действия по твое искане преди договор или за изпълнението му (чл. 6, пар. 1, б. „б“ от ОРЗД).</p>
+        <p>За общи въпроси използваме името, имейла и текста, за да отговорим. Обработваме и IP адрес за ограничаване на злоупотреби. Основанието е законният интерес да водим кореспонденция и да защитим сайта (чл. 6, пар. 1, б. „е“). Не изпращаме реклама и не вземаме автоматизирани решения за теб.</p>
+        <h3>Достъп и съхранение</h3>
+        <p class="internal-info">При реална работа достъп до резервациите имат Ангел и вторият упълномощен администратор. Съобщенията от „Пиши ми“ се изпращат по имейл и не се записват в календара. Използват се доставчици на хостинг и електронна поща.</p>
+        <p data-provider="services"></p>
+        <p data-provider="transfers"></p>
+        <p class="internal-info">При отменена резервация записът се премахва от календара. При работа на сървъра записите за дати преди вчера се изчистват при зареждане на графика и при почасова проверка. Ограничението на заявките използва IP адрес в паметта до 10 минути. Изтриването от календара не изтрива имейли.</p>
+        <p data-provider="correspondence"></p>
+        <div id="image-privacy" hidden>
+          <h3>Снимки на прически</h3>
+          <p>Показването на разпознаваема снимка в портфолиото е отделен избор от записването на час. За публикуване с твое съгласие основанието е чл. 6, пар. 1, б. „а“ от ОРЗД. Снимката е видима за посетителите до свалянето ѝ или до оттегляне на съгласието. Свържи се със салона за премахване.</p>
+        </div>
+        <h3>Твоите права</h3>
+        <p>Свържи се с администратора за достъп, поправка, изтриване, ограничаване или преносимост, когато е приложимо. Можеш да възразиш срещу обработване въз основа на законен интерес. Ако си дал съгласие, можеш да го оттеглиш занапред. За снимка посочи кой кадър имаш предвид.</p>
+        <p>Имаш право на жалба до <a href="https://cpdp.bg/подаване-на-жалби-и-сигнали-до-кзлд/" target="_blank" rel="noopener noreferrer">Комисията за защита на личните данни</a>.</p>
+        <button type="button" data-info="storage" class="policy-link">Бисквитки и настройки на браузъра</button>
+      </section>
+      <section id="storage">
+        <h3>Вход в управлението</h3>
+        <p>След успешен вход на администратор сървърът задава сесийна бисквитка <code>ak_admin</code> за достъп до управлението. Тя важи до 8 часа и се изчиства при изход. Клиентите не се нуждаят от профил.</p>
+        <h3>Външни връзки</h3>
+        <p>Сайтът не използва рекламни или аналитични бисквитки. Instagram и TikTok са обикновени връзки. Когато ги отвориш, важат правилата на съответната платформа.</p>
+        <h3>На това устройство</h3>
+        <p>Избраната от теб светла или тъмна тема се пази в локалното хранилище като <code>ak-theme</code> до изчистване. Ако презаредиш управлението, незаписаната редакция може да се възстанови от временното хранилище на раздела.</p>
+        <button class="policy-link" type="button" id="forget-theme">Изчисти запомнената тема</button>
+        <p id="storage-message" role="status"></p>
+        <p class="internal-info">Ако избереш „Запомни“, при преминаване към календара браузърът запазва името, телефона и имейла ти за следващия път. Махни отметката, за да изтриеш запазените данни. Не използвай тази опция на споделено устройство.</p>
+        <p class="demo-notice" hidden>Графикът и настройките се пазят в този браузър до изчистване. Контактите за резервациите се пазят в сесията на раздела. Избери „Нулирай локалния график“ при календара или изчисти данните на сайта в браузъра.</p>
+        <button type="button" data-info="privacy" class="policy-link">Поверителност</button>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="result" aria-labelledby="result-title">
+    <button class="circle close" type="button" aria-label="Затвори"><svg class="icon"><use href="#cross"/></svg></button>
+    <p class="eyebrow" id="result-type"></p>
+    <h2 id="result-title"></h2>
+    <p id="result-copy"></p>
+    <pre id="preview"></pre>
+    <button class="btn primary" type="button" id="demo-move" hidden>Промени часа <svg class="icon"><use href="#arrow"/></svg></button>
+    <button class="btn dark close" type="button">Готово <svg class="icon"><use href="#check"/></svg></button>
+  </dialog>
+  <dialog id="move" aria-labelledby="move-title">
+    <button class="circle close" type="button" aria-label="Затвори"><svg class="icon"><use href="#cross"/></svg></button>
+    <p class="eyebrow">Резервация</p>
+    <h2 id="move-title">Промени часа</h2>
+    <div class="summary">
+      <span>Сегашен час</span><strong id="before"></strong>
+      <span>Нов час</span><strong id="after"></strong>
+      <span data-address></span>
+    </div>
+    <p class="error" role="alert"></p>
+    <button id="confirm-move" type="button" class="btn primary">Потвърди промяната</button>
+  </dialog>
+  <dialog id="lightbox" aria-label="Галерия">
+    <button class="circle close" type="button" aria-label="Затвори"><svg class="icon"><use href="#cross"/></svg></button>
+    <img alt="" draggable="false">
+    <div class="photo-controls">
+      <div aria-live="polite" aria-atomic="true">
+        <small id="photo-count"></small>
+        <p id="photo-caption"></p>
+      </div>
+      <button class="circle" id="photo-prev" type="button" aria-label="Предишна снимка"><svg class="icon reverse"><use href="#arrow"/></svg></button>
+      <button class="circle" id="photo-next" type="button" aria-label="Следваща снимка"><svg class="icon"><use href="#arrow"/></svg></button>
+    </div>
+  </dialog>
+</body>
+</html>

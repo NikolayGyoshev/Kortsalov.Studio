@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f6f7fa">
+  <title>Управление · Kortsalov Studio</title>
+  <link rel="icon" href="assets/ak.svg">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+  <script defer src="config.js"></script>
+  <script defer src="schedule.js"></script>
+  <script defer src="client.js"></script>
+  <script defer src="admin.js"></script>
+</head>
+<body>
+  <div id="admin">
+    <svg class="symbols" aria-hidden="true">
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+      <symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+      <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l4 2.5"/></symbol>
+      <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4M16.5 3v4M3 10h18m-13.5 4H8m3.75 0h.5M16 14h.5m-9 3.5H8m3.75 0h.5"/></symbol>
+      <symbol id="list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1m-1 6h1"/></symbol>
+    </svg>
+    <header class="admin-bar">
+      <a class="brand" href="index.html" aria-label="АК · Kortsalov Studio, начало"><img src="assets/ak.svg" alt="АК"><span class="wordmark">Kortsalov <small>Studio</small></span></a>
+      <div class="admin-tools" role="group" aria-label="Управление на графика">
+        <button type="button" id="show-calendar" aria-pressed="true" aria-controls="planner"><svg class="icon"><use href="#calendar"/></svg>Календар</button>
+        <button type="button" id="show-bookings" aria-pressed="false" aria-controls="appointments"><svg class="icon"><use href="#list"/></svg>Резервации</button>
+        <button type="button" id="show-hours" aria-pressed="false" aria-controls="work-form"><svg class="icon"><use href="#clock"/></svg>Работно време</button>
+      </div>
+      <button class="circle" id="theme" type="button" aria-label="Тъмен режим">
+        <svg class="icon moon" viewBox="0 0 24 24"><path d="M21 13A9.1 9.1 0 0 1 11 3a9.1 9.1 0 1 0 10 10Z"/></svg>
+        <svg class="icon day" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+      <a class="btn top-cta" href="index.html" id="back-home"><svg class="icon reverse"><use href="#arrow"/></svg>Към сайта</a>
+      <button id="logout" type="button" hidden>Изход</button>
+    </header>
+    <main>
+      <p id="admin-status" role="status">Зареждане на графика…</p>
+      <section id="sign-in" hidden>
+        <p class="eyebrow">Kortsalov Studio</p>
+        <h1>Вход в панела</h1>
+        <p id="login-hint"></p>
+        <form class="fields" id="login" method="post">
+          <label class="full">Администраторски имейл<input type="email" name="email" autocomplete="email" required></label>
+          <label class="full" id="code-label" hidden>Еднократен код<input inputmode="numeric" name="code" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" disabled></label>
+          <button class="btn primary full" type="submit">Изпрати код</button>
+          <button type="button" class="text-btn full" id="new-code" hidden>Поискай друг код</button>
+        </form>
+      </section>
+      <div id="dashboard" hidden>
+        <div class="admin-title">
+          <div class="panel-name"><h1 id="page-title">Календар</h1></div>
+          <div class="studio-context"><span id="local-date"></span></div>
+        </div>
+        <div id="moving" hidden>
+          <p>Избери нов ден и свободен час за <strong id="moving-label"></strong></p>
+          <button class="text-btn" id="end-move">Откажи промяната</button>
+        </div>
+        <section id="planner" aria-label="Календар и часове">
+          <div class="sheet big-calendar">
+            <div class="picker-head">
+              <h2 id="planner-month" aria-live="polite"></h2>
+              <button id="today" type="button">Днес</button>
+              <button class="circle" id="planner-prev" type="button" aria-label="Предишен месец"><svg class="icon reverse"><use href="#next"/></svg></button>
+              <button class="circle" id="planner-next" type="button" aria-label="Следващ месец"><svg class="icon"><use href="#next"/></svg></button>
+            </div>
+            <div class="week" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Нд</span></div>
+            <div class="month-grid" role="group" aria-labelledby="planner-month"></div>
+            <div class="key"><span>Свободни</span><span>Запазени</span><span>Блокирани</span><span>Почивка</span></div>
+          </div>
+          <div class="sheet day-sheet" id="day-sheet">
+            <div class="day-heading">
+              <div><p class="eyebrow" id="planner-weekday"></p>
+              <h2 id="planner-date" aria-live="polite"></h2></div>
+              <button class="circle" id="previous-day" type="button" aria-label="Предишен ден"><svg class="icon reverse"><use href="#next"/></svg></button>
+              <button class="circle" id="next-day" type="button" aria-label="Следващ ден"><svg class="icon"><use href="#next"/></svg></button>
+            </div>
+            <form id="day-form">
+              <div id="single-hours"></div>
+              <p class="hint" id="day-hint"></p>
+              <div id="day-times"></div>
+              <p class="hint" id="slot-guide"></p>
+              <div class="save-day">
+                <button class="btn primary" type="submit" id="day-save">Запази деня</button>
+                <button class="text-btn" type="button" id="day-reset">По седмичен график</button>
+              </div>
+            </form>
+            <div id="day-entries"></div>
+          </div>
+        </section>
+        <section id="appointments" class="sheet" hidden>
+          <div class="booking-toolbar">
+            <h2>Предстоящи резервации <span id="result-count" aria-live="polite"></span></h2>
+            <label class="find-client">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+              <input id="find-client" type="search" autocomplete="off" placeholder="Име, телефон, имейл или дата" aria-label="Търсене по име, телефон, имейл или дата">
+            </label>
+          </div>
+          <div id="all-entries"></div>
+        </section>
+        <form id="work-form" method="post" hidden>
+          <section class="sheet">
+            <h2>Работна седмица</h2>
+            <p class="hint">Графикът се повтаря всяка седмица. Отделни дати се променят в календара.</p>
+            <div class="hours-labels" aria-hidden="true"><span>Ден</span><span>От</span><span>До</span></div>
+            <div id="week-hours"></div>
+          </section>
+          <section class="sheet salon">
+            <h2>Контакти на салона</h2>
+            <div class="fields">
+              <label>Адрес<input name="address" maxlength="200" placeholder="Град, улица и номер"></label>
+              <label>Телефон<input name="phone" type="tel" maxlength="30" placeholder="08…"></label>
+            </div>
+            <p class="hint">Всички часове са в българско време. Промените запазват съществуващите резервации.</p>
+          </section>
+          <div class="work-actions">
+            <span id="work-state" role="status"></span>
+            <button class="btn primary" type="submit">Запази промените</button>
+          </div>
+        </form>
+        <p id="mode-note" class="hint"></p>
+      </div>
+    </main>
+    <dialog id="decision" aria-labelledby="question" aria-describedby="explanation">
+      <form method="dialog">
+        <button class="dismiss" value="stay" aria-label="Затвори" type="submit">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></svg>
+        </button>
+        <h2 id="question"></h2>
+        <p id="explanation"></p>
+        <dl id="review"></dl>
+        <div class="decision-actions">
+          <button type="submit" id="discard" value="discard">Без запазване</button>
+          <button type="submit" id="stay" class="btn secondary" value="stay" autofocus>Назад</button>
+          <button type="submit" id="accept" class="btn primary" value="accept"></button>
+        </div>
+      </form>
+    </dialog>
+  </div>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "angel-barber",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env server.js",
+    "release": "node --disable-warning=ExperimentalWarning server.js release",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
+    "check": "node --disable-warning=ExperimentalWarning scripts/check.js",
+    "readiness": "node scripts/readiness.js",
+    "preview": "node scripts/preview.js",
+    "demo": "node scripts/bundle.js"
+  },
+  "dependencies": {
+    "nodemailer": "^11.1.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/prata": "^5.3.1",
+    "playwright-core": "^1.66.1"
+  }
+}
