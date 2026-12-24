@@ -1,0 +1,19 @@
+# Cloudflare Workers serves only the public site from the repository root.
+/*
+!/index.html
+!/gallery.html
+!/style.css
+!/app.js
+!/theme.js
+!/gallery.js
+!/config.js
+!/schedule.js
+!/client.js
+!/cal.js
+!/assets/
+/assets/*
+!/assets/ak.svg
+!/assets/fonts/
+!/assets/photos/
+/assets/photos/*
+!/assets/photos/*.jpg
